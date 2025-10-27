@@ -1,0 +1,6 @@
+-- Create lockers table
+CREATE TABLE lockers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    rfid_hash TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

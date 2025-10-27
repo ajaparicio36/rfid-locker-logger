@@ -1,0 +1,9 @@
+-- Create students table
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    rfid_hash TEXT NOT NULL UNIQUE,
+    full_name TEXT NOT NULL,
+    id_number TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
