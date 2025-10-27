@@ -1,0 +1,116 @@
+use diesel::prelude::*;
+use crate::db::models::{Locker, NewLocker};
+use crate::db::DbConnection;
+use crate::schema::lockers;
+use crate::utils::error::AppError;
+use crate::utils::hash::hash_rfid;
+
+pub struct LockerService;
+
+impl LockerService {
+    /// Find locker by RFID
+    pub fn find_by_rfid(
+        conn: &mut DbConnection,
+        rfid: &str,
+    ) -> Result<Option<Locker>, AppError> {
+        use crate::schema::lockers::dsl;
+
+        let rfid_hash = hash_rfid(rfid);
+
+        let result = dsl::lockers
+            .filter(dsl::rfid_hash.eq(&rfid_hash))
+            .first::<Locker>(conn)
+            .optional()?;
+
+        Ok(result)
+    }
+
+    /// Register new locker (silently when scanned for first time)
+    pub fn register_locker(
+        conn: &mut DbConnection,
+        rfid: String,
+    ) -> Result<Locker, AppError> {
+        // Validate input
+        if rfid.trim().is_empty() {
+            return Err(AppError::ValidationError("Locker RFID cannot be empty".to_string()));
+        }
+
+        let rfid_hash = hash_rfid(&rfid);
+
+        // Check if locker already exists
+        if let Some(locker) = Self::find_by_rfid(conn, &rfid)? {
+            return Ok(locker);
+        }
+
+        let new_locker = NewLocker {
+            rfid_hash,
+        };
+
+        diesel::insert_into(lockers::table)
+            .values(&new_locker)
+            .returning(Locker::as_returning())
+            .get_result(conn)
+            .map_err(|e| e.into())
+    }
+
+    /// Get locker by ID
+    pub fn get_by_id(conn: &mut DbConnection, locker_id: i32) -> Result<Locker, AppError> {
+        use crate::schema::lockers::dsl::*;
+
+        lockers
+            .filter(id.eq(locker_id))
+            .first::<Locker>(conn)
+            .map_err(|e| e.into())
+    }
+
+    /// Get all lockers
+    pub fn get_all_lockers(conn: &mut DbConnection) -> Result<Vec<Locker>, AppError> {
+        use crate::schema::lockers::dsl::*;
+
+        lockers
+            .order(created_at.desc())
+            .load::<Locker>(conn)
+            .map_err(|e| e.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::establish_connection_pool;
+
+    #[test]
+    fn test_locker_registration() {
+        let pool = establish_connection_pool();
+        let mut conn = pool.get().unwrap();
+
+        // Clean up
+        diesel::delete(lockers::table).execute(&mut conn).ok();
+
+        // Test locker registration
+        let locker = LockerService::register_locker(
+            &mut conn,
+            "LOCKER123".to_string(),
+        )
+        .unwrap();
+
+        assert!(locker.id > 0);
+
+        // Test find by RFID
+        let found = LockerService::find_by_rfid(&mut conn, "LOCKER123")
+            .unwrap()
+            .unwrap();
+        assert_eq!(found.id, locker.id);
+
+        // Test idempotent registration
+        let locker2 = LockerService::register_locker(
+            &mut conn,
+            "LOCKER123".to_string(),
+        )
+        .unwrap();
+        assert_eq!(locker2.id, locker.id);
+
+        // Clean up
+        diesel::delete(lockers::table).execute(&mut conn).ok();
+    }
+}
