@@ -29,17 +29,36 @@ pub async fn scan_student_rfid(
     pool: State<'_, DbPool>,
     rfid: String,
 ) -> Result<ApiResponse<ScanResult>, String> {
-    let mut conn = pool.get().map_err(|e| e.to_string())?;
+    // Get database connection with error handling
+    let mut conn = match pool.get() {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("Database connection error: {}", e);
+            return Ok(ApiResponse::error(AppError::DatabaseError(
+                format!("Failed to get database connection: {}", e)
+            )));
+        }
+    };
 
     // Check if student exists
-    let student_opt = StudentService::find_by_rfid(&mut conn, &rfid)
-        .map_err(|e| e.to_string())?;
+    let student_opt = match StudentService::find_by_rfid(&mut conn, &rfid) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("Error finding student: {:?}", e);
+            return Ok(ApiResponse::error(e));
+        }
+    };
 
     match student_opt {
         Some(student) => {
             // Check if student has an active session
-            let active_session = LogService::get_active_session(&mut conn, student.id)
-                .map_err(|e| e.to_string())?;
+            let active_session = match LogService::get_active_session(&mut conn, student.id) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Error checking active session: {:?}", e);
+                    return Ok(ApiResponse::error(e));
+                }
+            };
 
             if let Some(_) = active_session {
                 // Student has active session, they want to retrieve
@@ -53,7 +72,10 @@ pub async fn scan_student_rfid(
                         };
                         Ok(ApiResponse::success_with_message(result, "Bag Retrieved".to_string()))
                     }
-                    Err(e) => Ok(ApiResponse::error(e)),
+                    Err(e) => {
+                        eprintln!("Error retrieving bag: {:?}", e);
+                        Ok(ApiResponse::error(e))
+                    }
                 }
             } else {
                 // No active session, they want to deposit
@@ -92,7 +114,16 @@ pub async fn scan_locker_rfid(
     student_rfid: String,
     locker_rfid: String,
 ) -> Result<ApiResponse<ScanResult>, String> {
-    let mut conn = pool.get().map_err(|e| e.to_string())?;
+    // Get database connection with error handling
+    let mut conn = match pool.get() {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("Database connection error: {}", e);
+            return Ok(ApiResponse::error(AppError::DatabaseError(
+                format!("Failed to get database connection: {}", e)
+            )));
+        }
+    };
 
     // Get student
     let student = match StudentService::find_by_rfid(&mut conn, &student_rfid) {
@@ -102,22 +133,33 @@ pub async fn scan_locker_rfid(
                 "Student not found".to_string(),
             )))
         }
-        Err(e) => return Ok(ApiResponse::error(e)),
+        Err(e) => {
+            eprintln!("Error finding student: {:?}", e);
+            return Ok(ApiResponse::error(e));
+        }
     };
 
     // Check if student already has active session
-    if let Some(_) = LogService::get_active_session(&mut conn, student.id)
-        .map_err(|e| e.to_string())?
-    {
-        return Ok(ApiResponse::error(AppError::Conflict(
-            "Student already has an active locker session".to_string(),
-        )));
+    match LogService::get_active_session(&mut conn, student.id) {
+        Ok(Some(_)) => {
+            return Ok(ApiResponse::error(AppError::Conflict(
+                "Student already has an active locker session".to_string(),
+            )));
+        }
+        Ok(None) => {}, // No active session, continue
+        Err(e) => {
+            eprintln!("Error checking active session: {:?}", e);
+            return Ok(ApiResponse::error(e));
+        }
     }
 
     // Register or get locker
     let locker = match LockerService::register_locker(&mut conn, locker_rfid) {
         Ok(l) => l,
-        Err(e) => return Ok(ApiResponse::error(e)),
+        Err(e) => {
+            eprintln!("Error registering locker: {:?}", e);
+            return Ok(ApiResponse::error(e));
+        }
     };
 
     // Create locker log
@@ -134,7 +176,10 @@ pub async fn scan_locker_rfid(
                 "Bag Deposited".to_string(),
             ))
         }
-        Err(e) => Ok(ApiResponse::error(e)),
+        Err(e) => {
+            eprintln!("Error depositing bag: {:?}", e);
+            Ok(ApiResponse::error(e))
+        }
     }
 }
 

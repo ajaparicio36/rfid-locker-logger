@@ -16,6 +16,8 @@ pub fn establish_connection_pool() -> DbPool {
     let manager = ConnectionManager::<SqliteConnection>::new(database_url);
     
     r2d2::Pool::builder()
+        .max_size(5) // Limit concurrent connections for SQLite
+        .connection_timeout(std::time::Duration::from_secs(5))
         .build(manager)
         .expect("Failed to create pool.")
 }

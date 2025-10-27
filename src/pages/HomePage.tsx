@@ -19,23 +19,27 @@ export function HomePage() {
   const navigate = useNavigate();
   const { setStage, setScanResult, setStudent, setError, reset } = useScanStore();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showRetrieveSuccess, setShowRetrieveSuccess] = useState(false);
+  const [retrieveMessage, setRetrieveMessage] = useState('');
 
   const handleReset = useCallback(() => {
     reset();
-    navigate('/');
-  }, [reset, navigate]);
+    setShowRetrieveSuccess(false);
+    setRetrieveMessage('');
+  }, [reset]);
 
-  useIdleTimeout(handleReset);
+  useIdleTimeout(handleReset, 60000);
 
   const handleScan = useCallback(async (rfid: string) => {
     setIsProcessing(true);
     setStage('processing');
+    setShowRetrieveSuccess(false);
 
     try {
       const response = await scanApi.scanStudent(rfid);
 
       if (response.success && response.data) {
-        const { action, student } = response.data;
+        const { action, student, message } = response.data;
         setScanResult(response.data);
 
         switch (action) {
@@ -52,6 +56,8 @@ export function HomePage() {
 
           case 'retrieve':
             setStage('success');
+            setShowRetrieveSuccess(true);
+            setRetrieveMessage(message || 'Bag retrieved successfully!');
             setTimeout(() => {
               handleReset();
             }, 3000);
@@ -59,9 +65,11 @@ export function HomePage() {
         }
       } else {
         setError(response.error?.message || 'Scan failed');
+        setStage('error');
       }
     } catch (error) {
       setError('An error occurred during scanning');
+      setStage('error');
     } finally {
       setIsProcessing(false);
     }
@@ -82,7 +90,15 @@ export function HomePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {isProcessing && (
+          {showRetrieveSuccess && (
+            <ScanFeedback
+              type="success"
+              title="Success!"
+              message={retrieveMessage}
+            />
+          )}
+
+          {isProcessing && !showRetrieveSuccess && (
             <ScanFeedback
               type="loading"
               title="Processing..."
@@ -90,7 +106,7 @@ export function HomePage() {
             />
           )}
 
-          {isDevelopment && !isProcessing && (
+          {isDevelopment && !isProcessing && !showRetrieveSuccess && (
             <div className="border-2 border-dashed border-muted p-6 rounded-lg">
               <p className="text-sm text-muted-foreground mb-4 text-center">
                 Development Mode - Manual Input
@@ -104,7 +120,7 @@ export function HomePage() {
             </div>
           )}
 
-          {!isDevelopment && !isProcessing && (
+          {!isDevelopment && !isProcessing && !showRetrieveSuccess && (
             <div className="text-center py-12">
               <p className="text-muted-foreground">
                 Waiting for RFID scan...

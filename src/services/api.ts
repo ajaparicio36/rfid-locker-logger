@@ -82,7 +82,7 @@ export const studentApi = {
    * Get student by ID
    */
   getById: async (studentId: number): Promise<ApiResponse<Student>> => {
-    return invoke<ApiResponse<Student>>('get_student_by_id', { student_id: studentId });
+    return invoke<ApiResponse<Student>>('get_student_by_id', { studentId });
   },
 };
 
@@ -102,8 +102,8 @@ export const scanApi = {
    */
   scanLocker: async (studentRfid: string, lockerRfid: string): Promise<ApiResponse<ScanResult>> => {
     return invoke<ApiResponse<ScanResult>>('scan_locker_rfid', { 
-      student_rfid: studentRfid, 
-      locker_rfid: lockerRfid 
+      studentRfid, 
+      lockerRfid 
     });
   },
 };
@@ -130,6 +130,6 @@ export const logsApi = {
    * Get all logs for a specific student
    */
   getByStudent: async (studentId: number): Promise<ApiResponse<LockerLog[]>> => {
-    return invoke<ApiResponse<LockerLog[]>>('get_student_logs', { student_id: studentId });
+    return invoke<ApiResponse<LockerLog[]>>('get_student_logs', { studentId });
   },
 };

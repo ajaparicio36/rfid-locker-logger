@@ -3,7 +3,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { RFIDInput } from '@/components/RFIDInput';
 import { ScanFeedback } from '@/components/ScanFeedback';
@@ -18,44 +18,39 @@ import { Button } from '@/components/ui/button';
 import { scanApi } from '@/services/api';
 import { useRFIDScanner } from '@/hooks/useRFIDScanner';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
-import type { Student } from '@/types/backend';
-
-interface LocationState {
-  student: Student;
-  studentRfid: string;
-}
+import { useScanStore } from '@/stores/scanStore';
 
 export function DepositFlowPage() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const state = location.state as LocationState | null;
+  const { currentStudent, currentStudentRfid, reset } = useScanStore();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
+  // If no student data, redirect to home immediately
+  useEffect(() => {
+    if (!currentStudent || !currentStudentRfid) {
+      navigate('/');
+    }
+  }, [currentStudent, currentStudentRfid, navigate]);
+
   // Redirect to home after 60 seconds of inactivity
   useIdleTimeout(() => {
+    reset();
     navigate('/');
   }, 60000);
 
-  // If no student data, redirect to home
-  useEffect(() => {
-    if (!state || !state.student || !state.studentRfid) {
-      navigate('/');
-    }
-  }, [state, navigate]);
-
   const handleLockerScan = useCallback(async (lockerRfid: string) => {
-    if (!state) return;
+    if (!currentStudentRfid) return;
 
     setIsProcessing(true);
     setError(null);
 
     try {
       const result = await scanApi.scanLocker(
-        state.studentRfid,
+        currentStudentRfid,
         lockerRfid
       );
 
@@ -65,6 +60,7 @@ export function DepositFlowPage() {
 
         // Auto-redirect to home after 3 seconds
         setTimeout(() => {
+          reset();
           navigate('/');
         }, 3000);
       } else {
@@ -76,19 +72,29 @@ export function DepositFlowPage() {
       setIsProcessing(false);
       console.error('Locker scan error:', err);
     }
-  }, [state, navigate]);
+  }, [currentStudentRfid, reset, navigate]);
 
   const { isDevelopment, manualScan } = useRFIDScanner({
     onScan: handleLockerScan,
     enabled: !isProcessing && !success,
   });
 
-  // Don't render if no student data
-  if (!state || !state.student) {
-    return null;
+  // Early return for safety (should not reach here due to useEffect redirect)
+  if (!currentStudent) {
+    return (
+      <Layout>
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <Card className="w-full max-w-2xl">
+            <CardContent className="pt-6">
+              <p className="text-center text-muted-foreground">
+                Redirecting...
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </Layout>
+    );
   }
-
-  const { student } = state;
 
   // Success state
   if (success) {
@@ -120,10 +126,10 @@ export function DepositFlowPage() {
           <CardHeader className="text-center">
             <CardTitle className="text-4xl">Please Scan Locker</CardTitle>
             <CardDescription className="text-xl mt-2">
-              Student: <span className="font-semibold">{student.full_name}</span>
+              Student: <span className="font-semibold">{currentStudent.full_name}</span>
             </CardDescription>
             <CardDescription className="text-lg">
-              ID: <span className="font-mono">{student.id_number}</span>
+              ID: <span className="font-mono">{currentStudent.id_number}</span>
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -147,7 +153,10 @@ export function DepositFlowPage() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => navigate('/')}
+                  onClick={() => {
+                    reset();
+                    navigate('/');
+                  }}
                   disabled={isProcessing}
                 >
                   Cancel
@@ -164,7 +173,10 @@ export function DepositFlowPage() {
                 <Button
                   variant="outline"
                   className="mt-8"
-                  onClick={() => navigate('/')}
+                  onClick={() => {
+                    reset();
+                    navigate('/');
+                  }}
                 >
                   Cancel
                 </Button>

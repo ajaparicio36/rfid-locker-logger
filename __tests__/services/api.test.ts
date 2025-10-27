@@ -115,7 +115,7 @@ describe('API Service', () => {
 
       const result = await studentApi.getById(studentId);
 
-      expect(invoke).toHaveBeenCalledWith('get_student_by_id', { student_id: studentId });
+      expect(invoke).toHaveBeenCalledWith('get_student_by_id', { studentId });
       expect(result).toEqual(mockResponse);
     });
   });
@@ -147,8 +147,8 @@ describe('API Service', () => {
       const result = await scanApi.scanLocker(studentRfid, lockerRfid);
 
       expect(invoke).toHaveBeenCalledWith('scan_locker_rfid', { 
-        student_rfid: studentRfid, 
-        locker_rfid: lockerRfid 
+        studentRfid, 
+        lockerRfid 
       });
       expect(result).toEqual(mockResponse);
     });
@@ -190,7 +190,7 @@ describe('API Service', () => {
 
       const result = await logsApi.getByStudent(studentId);
 
-      expect(invoke).toHaveBeenCalledWith('get_student_logs', { student_id: studentId });
+      expect(invoke).toHaveBeenCalledWith('get_student_logs', { studentId });
       expect(result).toEqual(mockResponse);
     });
   });

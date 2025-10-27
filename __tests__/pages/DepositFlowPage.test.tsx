@@ -14,16 +14,6 @@ vi.mock('react-router-dom', async () => {
   return {
     ...actual,
     useNavigate: () => mockNavigate,
-    useLocation: () => ({
-      state: {
-        student: {
-          id: 1,
-          full_name: 'John Doe',
-          id_number: '12-3456-78',
-        },
-        studentRfid: 'RFID12345',
-      },
-    }),
   };
 });
 
@@ -32,7 +22,19 @@ vi.mock('@tauri-apps/api/core');
 describe('DepositFlowPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useScanStore.getState().reset();
+    
+    // Set up scan store with student data
+    const store = useScanStore.getState();
+    store.setStudent(
+      {
+        id: 1,
+        full_name: 'John Doe',
+        id_number: '12-3456-78',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      'RFID12345'
+    );
   });
 
   const renderPage = () => {
@@ -95,8 +97,8 @@ describe('DepositFlowPage', () => {
 
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('scan_locker_rfid', {
-        student_rfid: 'RFID12345',
-        locker_rfid: 'LOCKER123',
+        studentRfid: 'RFID12345',
+        lockerRfid: 'LOCKER123',
       });
       // Check for the exact title text
       expect(screen.getByText('Bag Deposited!')).toBeInTheDocument();
@@ -128,6 +130,15 @@ describe('DepositFlowPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/Invalid locker RFID/i)).toBeInTheDocument();
     });
+  });
+
+  it('should redirect to home if no student data in store', () => {
+    // Reset the store to clear student data
+    useScanStore.getState().reset();
+
+    renderPage();
+
+    expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 });
 

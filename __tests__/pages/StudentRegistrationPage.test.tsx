@@ -113,12 +113,7 @@ describe('StudentRegistrationPage', () => {
           id_number: '12-3456-78',
         },
       });
-      expect(mockNavigate).toHaveBeenCalledWith('/deposit', {
-        state: {
-          student: mockResponse.data,
-          studentRfid: 'RFID12345',
-        },
-      });
+      expect(mockNavigate).toHaveBeenCalledWith('/deposit');
     });
   });
 

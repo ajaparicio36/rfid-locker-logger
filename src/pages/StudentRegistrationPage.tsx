@@ -103,12 +103,7 @@ export function StudentRegistrationPage() {
         setStudent(result.data, rfid);
 
         // Navigate to deposit flow
-        navigate('/deposit', {
-          state: {
-            student: result.data,
-            studentRfid: rfid,
-          },
-        });
+        navigate('/deposit');
       } else {
         setError(result.error?.message || 'Failed to register student');
       }
