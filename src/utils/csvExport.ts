@@ -1,0 +1,43 @@
+/**
+ * CSV Export utility
+ */
+
+import type { LockerLogWithDetails } from '@/types/backend';
+
+export interface CSVExportData {
+  headers: string[];
+  data: (string | number | null)[][];
+}
+
+/**
+ * Convert locker logs to CSV format
+ */
+export function logsToCSV(logs: LockerLogWithDetails[]): CSVExportData {
+  const headers = [
+    'ID',
+    'Student Name',
+    'Student ID Number',
+    'Login Time',
+    'Logout Time',
+    'Status',
+  ];
+
+  const data = logs.map((log) => [
+    log.id,
+    log.student_name,
+    log.student_id_number,
+    log.login_time,
+    log.logout_time || 'N/A',
+    log.status,
+  ]);
+
+  return { headers, data };
+}
+
+/**
+ * Generate CSV filename with timestamp
+ */
+export function generateCSVFilename(prefix: string = 'locker_logs'): string {
+  const timestamp = new Date().toISOString().split('T')[0];
+  return `${prefix}_${timestamp}.csv`;
+}
