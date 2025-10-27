@@ -51,6 +51,13 @@ export const authApi = {
   verifyToken: async (token: string): Promise<ApiResponse<Admin>> => {
     return invoke<ApiResponse<Admin>>('verify_admin_token', { token });
   },
+
+  /**
+   * Verify admin password (for quick access)
+   */
+  verifyAdminPassword: async (password: string): Promise<ApiResponse<boolean>> => {
+    return invoke<ApiResponse<boolean>>('verify_admin_password', { password });
+  },
 };
 
 /**

@@ -29,6 +29,7 @@ pub fn run() {
             commands::auth_commands::setup_admin,
             commands::auth_commands::login_admin,
             commands::auth_commands::verify_admin_token,
+            commands::auth_commands::verify_admin_password,
             // Student commands
             commands::student_commands::check_student_by_rfid,
             commands::student_commands::register_student,

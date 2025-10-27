@@ -96,3 +96,17 @@ pub async fn verify_admin_token(
         Err(e) => Ok(ApiResponse::error(e)),
     }
 }
+
+/// Verify admin password (for quick access)
+#[tauri::command]
+pub async fn verify_admin_password(
+    pool: State<'_, DbPool>,
+    password: String,
+) -> Result<ApiResponse<bool>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    match AuthService::verify_password(&mut conn, password) {
+        Ok(is_valid) => Ok(ApiResponse::success(is_valid)),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}

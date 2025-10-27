@@ -9,11 +9,14 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { RFIDInput } from '@/components/RFIDInput';
 import { ScanFeedback } from '@/components/ScanFeedback';
+import { AdminAccessDialog } from '@/components/AdminAccessDialog';
 import { useRFIDScanner } from '@/hooks/useRFIDScanner';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import { useScanStore } from '@/stores/scanStore';
 import { scanApi } from '@/services/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { UserCog } from 'lucide-react';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -21,6 +24,7 @@ export function HomePage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showRetrieveSuccess, setShowRetrieveSuccess] = useState(false);
   const [retrieveMessage, setRetrieveMessage] = useState('');
+  const [showAdminDialog, setShowAdminDialog] = useState(false);
 
   const handleReset = useCallback(() => {
     reset();
@@ -82,53 +86,72 @@ export function HomePage() {
 
   return (
     <Layout className="flex items-center justify-center">
-      <Card className="w-full max-w-2xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-4xl">RFID Locker System</CardTitle>
-          <CardDescription className="text-xl mt-4">
-            Please scan your student ID card
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {showRetrieveSuccess && (
-            <ScanFeedback
-              type="success"
-              title="Success!"
-              message={retrieveMessage}
-            />
-          )}
+      {/* Admin Access Button - Top Left */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="fixed top-4 left-4 z-50"
+        onClick={() => setShowAdminDialog(true)}
+        aria-label="Admin Access"
+      >
+        <UserCog className="h-5 w-5" />
+      </Button>
 
-          {isProcessing && !showRetrieveSuccess && (
-            <ScanFeedback
-              type="loading"
-              title="Processing..."
-              message="Please wait while we process your scan"
-            />
-          )}
+      {/* Admin Access Dialog */}
+      <AdminAccessDialog
+        open={showAdminDialog}
+        onOpenChange={setShowAdminDialog}
+      />
 
-          {isDevelopment && !isProcessing && !showRetrieveSuccess && (
-            <div className="border-2 border-dashed border-muted p-6 rounded-lg">
-              <p className="text-sm text-muted-foreground mb-4 text-center">
-                Development Mode - Manual Input
-              </p>
-              <RFIDInput
-                label="Student RFID"
-                onSubmit={manualScan}
-                placeholder="Enter student RFID..."
-                disabled={isProcessing}
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-4xl">RFID Locker System</CardTitle>
+            <CardDescription className="text-xl mt-4">
+              Please scan your student ID card
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {showRetrieveSuccess && (
+              <ScanFeedback
+                type="success"
+                title="Success!"
+                message={retrieveMessage}
               />
-            </div>
-          )}
+            )}
 
-          {!isDevelopment && !isProcessing && !showRetrieveSuccess && (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">
-                Waiting for RFID scan...
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            {isProcessing && !showRetrieveSuccess && (
+              <ScanFeedback
+                type="loading"
+                title="Processing..."
+                message="Please wait while we process your scan"
+              />
+            )}
+
+            {isDevelopment && !isProcessing && !showRetrieveSuccess && (
+              <div className="border-2 border-dashed border-muted p-6 rounded-lg">
+                <p className="text-sm text-muted-foreground mb-4 text-center">
+                  Development Mode - Manual Input
+                </p>
+                <RFIDInput
+                  label="Student RFID"
+                  onSubmit={manualScan}
+                  placeholder="Enter student RFID..."
+                  disabled={isProcessing}
+                />
+              </div>
+            )}
+
+            {!isDevelopment && !isProcessing && !showRetrieveSuccess && (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">
+                  Waiting for RFID scan...
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </Layout>
   );
 }

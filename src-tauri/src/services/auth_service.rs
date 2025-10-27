@@ -107,6 +107,28 @@ impl AuthService {
             .first::<Admin>(conn)
             .map_err(|_| AppError::Unauthorized("Admin not found".to_string()))
     }
+
+    /// Verify admin password (for quick access without full login)
+    pub fn verify_password(
+        conn: &mut DbConnection,
+        password: String,
+    ) -> Result<bool, AppError> {
+        use crate::schema::admins::dsl;
+
+        // Validate input
+        if password.trim().is_empty() {
+            return Err(AppError::ValidationError("Password cannot be empty".to_string()));
+        }
+
+        // Get the first admin (since there's only one in the system)
+        let admin = dsl::admins
+            .first::<Admin>(conn)
+            .map_err(|_| AppError::NotFound("Admin not found".to_string()))?;
+
+        let is_valid = verify_password(&password, &admin.password_hash)?;
+
+        Ok(is_valid)
+    }
 }
 
 #[cfg(test)]

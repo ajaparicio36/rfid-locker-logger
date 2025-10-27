@@ -110,6 +110,23 @@ describe('AdminDashboardPage', () => {
     expect(logoutButton).toBeInTheDocument();
   });
 
+  it('should have home button', () => {
+    renderPage();
+
+    const homeButton = screen.getByRole('button', { name: /Home/i });
+    expect(homeButton).toBeInTheDocument();
+  });
+
+  it('should navigate to home when home button clicked', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const homeButton = screen.getByRole('button', { name: /Home/i });
+    await user.click(homeButton);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/');
+  });
+
   it('should logout and clear auth when logout button clicked', async () => {
     const user = userEvent.setup();
     renderPage();

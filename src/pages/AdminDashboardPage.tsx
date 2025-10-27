@@ -34,7 +34,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
-import { Download, LogOut } from 'lucide-react';
+import { Download, LogOut, Home } from 'lucide-react';
 import { logsApi } from '@/services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { formatDateTime } from '@/utils/dateFormat';
@@ -106,10 +106,16 @@ export function AdminDashboardPage() {
                 Welcome back, <span className="font-semibold">{admin?.name}</span>
               </p>
             </div>
-            <Button onClick={handleLogout} variant="outline">
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
+            <div className="flex gap-2">
+              <Button onClick={() => navigate('/')} variant="outline">
+                <Home className="mr-2 h-4 w-4" />
+                Home
+              </Button>
+              <Button onClick={handleLogout} variant="outline">
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+              </Button>
+            </div>
           </div>
 
           {/* Filters Card */}
