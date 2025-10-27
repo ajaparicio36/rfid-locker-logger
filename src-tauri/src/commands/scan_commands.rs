@@ -1,0 +1,194 @@
+use tauri::State;
+use chrono::NaiveDate;
+use crate::db::DbPool;
+use crate::services::log_service::LogService;
+use crate::services::locker_service::LockerService;
+use crate::services::student_service::StudentService;
+use crate::db::models::{LockerLog, LockerLogWithDetails, Student};
+use crate::utils::error::{ApiResponse, AppError};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ScanResult {
+    pub action: String, // "register", "deposit", "retrieve"
+    pub student: Option<Student>,
+    pub log: Option<LockerLog>,
+    pub message: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct LogFilterRequest {
+    pub start_date: Option<String>, // ISO date format "YYYY-MM-DD"
+    pub end_date: Option<String>,
+    pub status: Option<String>, // "active", "completed", or None
+}
+
+/// Handle student RFID scan
+#[tauri::command]
+pub async fn scan_student_rfid(
+    pool: State<'_, DbPool>,
+    rfid: String,
+) -> Result<ApiResponse<ScanResult>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    // Check if student exists
+    let student_opt = StudentService::find_by_rfid(&mut conn, &rfid)
+        .map_err(|e| e.to_string())?;
+
+    match student_opt {
+        Some(student) => {
+            // Check if student has an active session
+            let active_session = LogService::get_active_session(&mut conn, student.id)
+                .map_err(|e| e.to_string())?;
+
+            if let Some(_) = active_session {
+                // Student has active session, they want to retrieve
+                match LogService::retrieve_bag(&mut conn, student.id) {
+                    Ok(log) => {
+                        let result = ScanResult {
+                            action: "retrieve".to_string(),
+                            student: Some(student),
+                            log: Some(log),
+                            message: "Bag Retrieved".to_string(),
+                        };
+                        Ok(ApiResponse::success_with_message(result, "Bag Retrieved".to_string()))
+                    }
+                    Err(e) => Ok(ApiResponse::error(e)),
+                }
+            } else {
+                // No active session, they want to deposit
+                let result = ScanResult {
+                    action: "deposit".to_string(),
+                    student: Some(student),
+                    log: None,
+                    message: "Please scan locker RFID".to_string(),
+                };
+                Ok(ApiResponse::success_with_message(
+                    result,
+                    "Please scan locker RFID".to_string(),
+                ))
+            }
+        }
+        None => {
+            // Student not found, need registration
+            let result = ScanResult {
+                action: "register".to_string(),
+                student: None,
+                log: None,
+                message: "Student not found. Please register.".to_string(),
+            };
+            Ok(ApiResponse::success_with_message(
+                result,
+                "Student not found. Please register.".to_string(),
+            ))
+        }
+    }
+}
+
+/// Handle locker RFID scan (after student scan for deposit)
+#[tauri::command]
+pub async fn scan_locker_rfid(
+    pool: State<'_, DbPool>,
+    student_rfid: String,
+    locker_rfid: String,
+) -> Result<ApiResponse<ScanResult>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    // Get student
+    let student = match StudentService::find_by_rfid(&mut conn, &student_rfid) {
+        Ok(Some(s)) => s,
+        Ok(None) => {
+            return Ok(ApiResponse::error(AppError::NotFound(
+                "Student not found".to_string(),
+            )))
+        }
+        Err(e) => return Ok(ApiResponse::error(e)),
+    };
+
+    // Check if student already has active session
+    if let Some(_) = LogService::get_active_session(&mut conn, student.id)
+        .map_err(|e| e.to_string())?
+    {
+        return Ok(ApiResponse::error(AppError::Conflict(
+            "Student already has an active locker session".to_string(),
+        )));
+    }
+
+    // Register or get locker
+    let locker = match LockerService::register_locker(&mut conn, locker_rfid) {
+        Ok(l) => l,
+        Err(e) => return Ok(ApiResponse::error(e)),
+    };
+
+    // Create locker log
+    match LogService::deposit_bag(&mut conn, student.id, locker.id) {
+        Ok(log) => {
+            let result = ScanResult {
+                action: "deposit".to_string(),
+                student: Some(student),
+                log: Some(log),
+                message: "Bag Deposited".to_string(),
+            };
+            Ok(ApiResponse::success_with_message(
+                result,
+                "Bag Deposited".to_string(),
+            ))
+        }
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}
+
+/// Get logs by date range and status filter
+#[tauri::command]
+pub async fn get_filtered_logs(
+    pool: State<'_, DbPool>,
+    filter: LogFilterRequest,
+) -> Result<ApiResponse<Vec<LockerLogWithDetails>>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    // Parse dates
+    let start_date = if let Some(date_str) = filter.start_date {
+        NaiveDate::parse_from_str(&date_str, "%Y-%m-%d").ok()
+    } else {
+        None
+    };
+
+    let end_date = if let Some(date_str) = filter.end_date {
+        NaiveDate::parse_from_str(&date_str, "%Y-%m-%d").ok()
+    } else {
+        None
+    };
+
+    match LogService::get_logs_by_date_range(&mut conn, start_date, end_date, filter.status) {
+        Ok(logs) => Ok(ApiResponse::success(logs)),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}
+
+/// Get recent logs
+#[tauri::command]
+pub async fn get_recent_logs(
+    pool: State<'_, DbPool>,
+    limit: i64,
+) -> Result<ApiResponse<Vec<LockerLogWithDetails>>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    match LogService::get_recent_logs(&mut conn, limit) {
+        Ok(logs) => Ok(ApiResponse::success(logs)),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}
+
+/// Get logs for a specific student
+#[tauri::command]
+pub async fn get_student_logs(
+    pool: State<'_, DbPool>,
+    student_id: i32,
+) -> Result<ApiResponse<Vec<LockerLog>>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    match LogService::get_student_logs(&mut conn, student_id) {
+        Ok(logs) => Ok(ApiResponse::success(logs)),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}
