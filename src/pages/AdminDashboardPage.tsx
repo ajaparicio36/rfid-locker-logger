@@ -34,7 +34,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
-import { Download, LogOut, Home } from 'lucide-react';
+import { Download, LogOut, Home, Package } from 'lucide-react';
 import { logsApi } from '@/services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { formatDateTime } from '@/utils/dateFormat';
@@ -107,6 +107,10 @@ export function AdminDashboardPage() {
               </p>
             </div>
             <div className="flex gap-2">
+              <Button onClick={() => navigate('/admin/lockers')} variant="outline">
+                <Package className="mr-2 h-4 w-4" />
+                Lockers
+              </Button>
               <Button onClick={() => navigate('/')} variant="outline">
                 <Home className="mr-2 h-4 w-4" />
                 Home

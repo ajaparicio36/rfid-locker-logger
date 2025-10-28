@@ -18,6 +18,8 @@ import type {
   LockerLogWithDetails,
   LogFilterRequest,
   LockerLog,
+  Locker,
+  CreateLockerRequest,
 } from '@/types/backend';
 
 /**
@@ -138,5 +140,31 @@ export const logsApi = {
    */
   getByStudent: async (studentId: number): Promise<ApiResponse<LockerLog[]>> => {
     return invoke<ApiResponse<LockerLog[]>>('get_student_logs', { studentId });
+  },
+};
+
+/**
+ * Locker API
+ */
+export const lockerApi = {
+  /**
+   * Get all lockers
+   */
+  getAll: async (): Promise<ApiResponse<Locker[]>> => {
+    return invoke<ApiResponse<Locker[]>>('get_all_lockers');
+  },
+
+  /**
+   * Create a new locker
+   */
+  create: async (request: CreateLockerRequest): Promise<ApiResponse<Locker>> => {
+    return invoke<ApiResponse<Locker>>('create_locker', { request });
+  },
+
+  /**
+   * Check if locker exists by RFID
+   */
+  checkByRfid: async (rfid: string): Promise<ApiResponse<Locker | null>> => {
+    return invoke<ApiResponse<Locker | null>>('check_locker_by_rfid', { rfid });
   },
 };

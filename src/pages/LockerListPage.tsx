@@ -1,0 +1,338 @@
+/**
+ * LockerListPage - View and manage lockers
+ */
+
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Layout } from '@/components/Layout';
+import { ScanFeedback } from '@/components/ScanFeedback';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Home, Plus, X } from 'lucide-react';
+import { lockerApi } from '@/services/api';
+import { useRFIDScanner } from '@/hooks/useRFIDScanner';
+import type { Locker } from '@/types/backend';
+import { formatDateTime } from '@/utils/dateFormat';
+
+export function LockerListPage() {
+  const navigate = useNavigate();
+  const [lockers, setLockers] = useState<Locker[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [scannedRfid, setScannedRfid] = useState<string>('');
+  const [lockerNumber, setLockerNumber] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const fetchLockers = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await lockerApi.getAll();
+
+      if (result.success && result.data) {
+        setLockers(result.data);
+      } else {
+        setError(result.error?.message || 'Failed to fetch lockers');
+      }
+    } catch (err) {
+      setError('An unexpected error occurred');
+      console.error('Fetch lockers error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  // Fetch lockers on mount
+  useEffect(() => {
+    fetchLockers();
+  }, [fetchLockers]);
+
+  const handleOpenCreateDialog = () => {
+    setScannedRfid('');
+    setLockerNumber('');
+    setCreateError(null);
+    setIsCreateDialogOpen(true);
+  };
+
+  const handleCloseCreateDialog = () => {
+    setIsCreateDialogOpen(false);
+    setScannedRfid('');
+    setLockerNumber('');
+    setCreateError(null);
+  };
+
+  const handleRfidScan = useCallback((rfid: string) => {
+    setScannedRfid(rfid);
+    setCreateError(null);
+  }, []);
+
+  const handleCreateLocker = async () => {
+    if (!scannedRfid.trim() || !lockerNumber.trim()) {
+      setCreateError('Both RFID and locker number are required');
+      return;
+    }
+
+    setIsCreating(true);
+    setCreateError(null);
+
+    try {
+      const result = await lockerApi.create({
+        rfid: scannedRfid,
+        locker_number: lockerNumber,
+      });
+
+      if (result.success && result.data) {
+        // Add to list
+        setLockers((prev) => [result.data!, ...prev]);
+        handleCloseCreateDialog();
+      } else {
+        setCreateError(result.error?.message || 'Failed to create locker');
+      }
+    } catch (err) {
+      setCreateError('An unexpected error occurred');
+      console.error('Create locker error:', err);
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const { isDevelopment } = useRFIDScanner({
+    onScan: handleRfidScan,
+    enabled: isCreateDialogOpen && !isCreating,
+  });
+
+  return (
+    <Layout>
+      <div className="min-h-screen p-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-4xl font-bold">Locker Management</h1>
+              <p className="text-muted-foreground mt-2">
+                View and register lockers
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleOpenCreateDialog} variant="default">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Locker
+              </Button>
+              <Button onClick={() => navigate('/admin/dashboard')} variant="outline">
+                <Home className="mr-2 h-4 w-4" />
+                Dashboard
+              </Button>
+            </div>
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <ScanFeedback
+              type="error"
+              title="Error"
+              message={error}
+              className="mb-8"
+            />
+          )}
+
+          {/* Lockers Table */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Registered Lockers</CardTitle>
+              <CardDescription>
+                {lockers.length} {lockers.length === 1 ? 'locker' : 'lockers'} registered
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="flex justify-center items-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                  <span className="ml-2">Loading lockers...</span>
+                </div>
+              ) : lockers.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <p className="text-lg">No lockers registered</p>
+                  <p className="text-sm mt-2">Click "Add Locker" to register a new locker</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>ID</TableHead>
+                        <TableHead>Locker Number</TableHead>
+                        <TableHead>Registered At</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {lockers.map((locker) => (
+                        <TableRow key={locker.id}>
+                          <TableCell className="font-medium">
+                            {locker.id}
+                          </TableCell>
+                          <TableCell>
+                            {locker.locker_number ? (
+                              <Badge variant="default">{locker.locker_number}</Badge>
+                            ) : (
+                              <Badge variant="outline">Not Assigned</Badge>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {formatDateTime(locker.created_at)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">Active</Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Create Locker Dialog */}
+      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Register New Locker</DialogTitle>
+            <DialogDescription>
+              Scan the locker's RFID tag and assign a unique locker number
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            {createError && (
+              <ScanFeedback
+                type="error"
+                title="Error"
+                message={createError}
+              />
+            )}
+
+            {/* RFID Input */}
+            <div className="space-y-2">
+              {isDevelopment ? (
+                <div>
+                  <Label htmlFor="locker-rfid">Locker RFID</Label>
+                  <div className="flex gap-2 mt-2">
+                    <Input
+                      id="locker-rfid"
+                      type="text"
+                      value={scannedRfid}
+                      onChange={(e) => setScannedRfid(e.target.value)}
+                      placeholder="Enter locker RFID..."
+                      disabled={isCreating}
+                    />
+                    {scannedRfid && (
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={() => setScannedRfid('')}
+                        disabled={isCreating}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <Label>Locker RFID</Label>
+                  {scannedRfid ? (
+                    <div className="flex items-center gap-2 mt-2">
+                      <Badge variant="default" className="text-sm py-2 px-3">
+                        RFID Scanned ✓
+                      </Badge>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setScannedRfid('')}
+                        disabled={isCreating}
+                      >
+                        Clear
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="mt-2 p-4 border rounded-md text-center">
+                      <div className="animate-pulse space-y-2">
+                        <div className="text-4xl">🏷️</div>
+                        <p className="text-sm text-muted-foreground">
+                          Waiting for RFID scan...
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Locker Number Input */}
+            <div className="space-y-2">
+              <Label htmlFor="locker-number">Locker Number</Label>
+              <Input
+                id="locker-number"
+                type="text"
+                value={lockerNumber}
+                onChange={(e) => setLockerNumber(e.target.value)}
+                placeholder="e.g., A-101, B-202, C-303"
+                disabled={isCreating}
+              />
+              <p className="text-xs text-muted-foreground">
+                Must be unique for each locker
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={handleCloseCreateDialog}
+              disabled={isCreating}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateLocker}
+              disabled={!scannedRfid || !lockerNumber || isCreating}
+            >
+              {isCreating ? 'Creating...' : 'Create Locker'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Layout>
+  );
+}
