@@ -16,15 +16,6 @@ import {
   mockCompletedLogWithDetails,
 } from '@test/mockData';
 
-// Mock react-csv
-vi.mock('react-csv', () => ({
-  CSVLink: ({ children, filename }: { children: any; filename: string; data: any; headers: any }) => (
-    <div data-testid="csv-link" data-filename={filename}>
-      {children}
-    </div>
-  ),
-}));
-
 // Mock router
 const mockNavigate = vi.fn();
 vi.mock('react-router-dom', async () => {
@@ -101,6 +92,37 @@ describe('AdminDashboardPage', () => {
     renderPage();
 
     expect(screen.getByRole('button', { name: /Export CSV/i })).toBeInTheDocument();
+  });
+
+  it('should trigger download when export CSV button is clicked', async () => {
+    const user = userEvent.setup();
+    
+    // Mock URL.createObjectURL and URL.revokeObjectURL
+    const mockCreateObjectURL = vi.fn(() => 'blob:mock-url');
+    const mockRevokeObjectURL = vi.fn();
+    global.URL.createObjectURL = mockCreateObjectURL;
+    global.URL.revokeObjectURL = mockRevokeObjectURL;
+    
+    // Mock document.createElement to spy on link creation
+    const mockClick = vi.fn();
+    const originalCreateElement = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tagName) => {
+      const element = originalCreateElement(tagName);
+      if (tagName === 'a') {
+        element.click = mockClick;
+      }
+      return element;
+    });
+
+    renderPage();
+
+    const exportButton = screen.getByRole('button', { name: /Export CSV/i });
+    await user.click(exportButton);
+
+    // Verify download was triggered
+    expect(mockCreateObjectURL).toHaveBeenCalled();
+    expect(mockClick).toHaveBeenCalled();
+    expect(mockRevokeObjectURL).toHaveBeenCalled();
   });
 
   it('should have logout button', () => {

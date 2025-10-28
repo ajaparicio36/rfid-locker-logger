@@ -4,7 +4,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CSVLink } from 'react-csv';
 import { Layout } from '@/components/Layout';
 import { ScanFeedback } from '@/components/ScanFeedback';
 import { Button } from '@/components/ui/button';
@@ -91,8 +90,38 @@ export function AdminDashboardPage() {
     navigate('/login');
   }, [clearAuth, navigate]);
 
-  // Prepare CSV data
-  const csvData = logsToCSV(logs);
+  // Handle CSV export
+  const handleExportCSV = useCallback(() => {
+    const csvData = logsToCSV(logs);
+    
+    // Convert to CSV string
+    const csvRows = [
+      csvData.headers.join(','),
+      ...csvData.data.map(row => 
+        row.map(cell => {
+          // Escape cells that contain commas, quotes, or newlines
+          const cellStr = String(cell ?? '');
+          if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')) {
+            return `"${cellStr.replace(/"/g, '""')}"`;
+          }
+          return cellStr;
+        }).join(',')
+      )
+    ];
+    const csvContent = csvRows.join('\n');
+    
+    // Create blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', generateCSVFilename());
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [logs]);
 
   return (
     <Layout>
@@ -175,17 +204,13 @@ export function AdminDashboardPage() {
 
               {/* Export Button */}
               <div className="mt-4 flex justify-end">
-                <CSVLink
-                  data={csvData.data}
-                  headers={csvData.headers}
-                  filename={generateCSVFilename()}
-                  className="inline-block"
+                <Button 
+                  onClick={handleExportCSV} 
+                  disabled={logs.length === 0}
                 >
-                  <Button disabled={logs.length === 0}>
-                    <Download className="mr-2 h-4 w-4" />
-                    Export CSV
-                  </Button>
-                </CSVLink>
+                  <Download className="mr-2 h-4 w-4" />
+                  Export CSV
+                </Button>
               </div>
             </CardContent>
           </Card>
