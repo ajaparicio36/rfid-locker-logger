@@ -16,6 +16,7 @@ describe('CSV Export Utilities', () => {
         'ID',
         'Student Name',
         'Student ID Number',
+        'Locker Number',
         'Login Time',
         'Logout Time',
         'Status',
@@ -26,6 +27,7 @@ describe('CSV Export Utilities', () => {
         mockLogWithDetails.id,
         mockLogWithDetails.student_name,
         mockLogWithDetails.student_id_number,
+        mockLogWithDetails.locker_number,
         mockLogWithDetails.login_time,
         'N/A', // null logout_time
         mockLogWithDetails.status,
@@ -35,6 +37,7 @@ describe('CSV Export Utilities', () => {
         mockCompletedLogWithDetails.id,
         mockCompletedLogWithDetails.student_name,
         mockCompletedLogWithDetails.student_id_number,
+        mockCompletedLogWithDetails.locker_number,
         mockCompletedLogWithDetails.login_time,
         mockCompletedLogWithDetails.logout_time,
         mockCompletedLogWithDetails.status,
@@ -43,7 +46,7 @@ describe('CSV Export Utilities', () => {
 
     it('should handle empty logs array', () => {
       const result = logsToCSV([]);
-      expect(result.headers).toHaveLength(6);
+      expect(result.headers).toHaveLength(7);
       expect(result.data).toHaveLength(0);
     });
   });

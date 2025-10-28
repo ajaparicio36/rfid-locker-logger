@@ -262,4 +262,22 @@ describe('AdminDashboardPage', () => {
       });
     });
   });
+
+  it('should display locker numbers in the table', async () => {
+    renderPage();
+
+    await waitFor(() => {
+      // Check that locker numbers are displayed
+      expect(screen.getByText('A-101')).toBeInTheDocument();
+      expect(screen.getByText('B-202')).toBeInTheDocument();
+    });
+  });
+
+  it('should display locker column header', async () => {
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText('Locker')).toBeInTheDocument();
+    });
+  });
 });
