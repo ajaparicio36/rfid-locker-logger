@@ -29,6 +29,7 @@ diesel::table! {
         id -> Integer,
         rfid_hash -> Text,
         created_at -> Timestamp,
+        locker_number -> Nullable<Text>,
     }
 }
 

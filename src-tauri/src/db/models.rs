@@ -55,12 +55,14 @@ pub struct Locker {
     #[serde(skip_serializing)]
     pub rfid_hash: String,
     pub created_at: NaiveDateTime,
+    pub locker_number: Option<String>,
 }
 
 #[derive(Debug, Insertable)]
 #[diesel(table_name = crate::schema::lockers)]
 pub struct NewLocker {
     pub rfid_hash: String,
+    pub locker_number: Option<String>,
 }
 
 // LockerLog Model
