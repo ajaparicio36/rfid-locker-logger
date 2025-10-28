@@ -11,6 +11,12 @@ pub struct CreateLockerRequest {
     pub locker_number: String,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+pub struct UpdateLockerRequest {
+    pub locker_id: i32,
+    pub locker_number: String,
+}
+
 /// Get all lockers
 #[tauri::command]
 pub async fn get_all_lockers(
@@ -55,6 +61,27 @@ pub async fn check_locker_by_rfid(
 
     match LockerService::find_by_rfid(&mut conn, &rfid) {
         Ok(locker) => Ok(ApiResponse::success(locker)),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}
+
+/// Update locker number
+#[tauri::command]
+pub async fn update_locker(
+    pool: State<'_, DbPool>,
+    request: UpdateLockerRequest,
+) -> Result<ApiResponse<Locker>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    match LockerService::update_locker_number(
+        &mut conn,
+        request.locker_id,
+        request.locker_number,
+    ) {
+        Ok(locker) => Ok(ApiResponse::success_with_message(
+            locker,
+            "Locker updated successfully".to_string(),
+        )),
         Err(e) => Ok(ApiResponse::error(e)),
     }
 }

@@ -226,6 +226,7 @@ export function AdminDashboardPage() {
                       <TableRow>
                         <TableHead>Student Name</TableHead>
                         <TableHead>ID Number</TableHead>
+                        <TableHead>Locker</TableHead>
                         <TableHead>Check-in Time</TableHead>
                         <TableHead>Check-out Time</TableHead>
                         <TableHead>Duration</TableHead>
@@ -248,6 +249,13 @@ export function AdminDashboardPage() {
                               {log.student_name}
                             </TableCell>
                             <TableCell>{log.student_id_number}</TableCell>
+                            <TableCell>
+                              {log.locker_number ? (
+                                <Badge variant="outline">{log.locker_number}</Badge>
+                              ) : (
+                                <span className="text-muted-foreground text-sm">—</span>
+                              )}
+                            </TableCell>
                             <TableCell>
                               {formatDateTime(log.login_time)}
                             </TableCell>

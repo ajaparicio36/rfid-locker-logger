@@ -75,6 +75,7 @@ export interface LockerLogWithDetails {
   id: number;
   student_name: string;
   student_id_number: string;
+  locker_number: string | null; // Nullable locker number
   login_time: string; // ISO datetime string
   logout_time: string | null; // ISO datetime string or null
   status: 'active' | 'completed';
@@ -111,6 +112,11 @@ export interface LogFilterRequest {
 export interface CreateLockerRequest {
   rfid: string; // Raw RFID (will be hashed by backend)
   locker_number: string; // Unique locker identifier
+}
+
+export interface UpdateLockerRequest {
+  locker_id: number;
+  locker_number: string; // New locker number
 }
 
 // ============================================================================
@@ -171,6 +177,7 @@ export namespace LockerCommands {
   export type GetAllLockers = () => Promise<ApiResponse<Locker[]>>;
   export type CreateLocker = (request: CreateLockerRequest) => Promise<ApiResponse<Locker>>;
   export type CheckLockerByRfid = (rfid: string) => Promise<ApiResponse<Locker | null>>;
+  export type UpdateLocker = (request: UpdateLockerRequest) => Promise<ApiResponse<Locker>>;
 }
 
 // ============================================================================
@@ -208,6 +215,7 @@ export interface TauriCommands {
   get_all_lockers: LockerCommands.GetAllLockers;
   create_locker: LockerCommands.CreateLocker;
   check_locker_by_rfid: LockerCommands.CheckLockerByRfid;
+  update_locker: LockerCommands.UpdateLocker;
   
   // Scan
   scan_student_rfid: ScanCommands.ScanStudentRfid;

@@ -33,7 +33,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Home, Plus, X } from 'lucide-react';
+import { Home, Plus, X, Pencil } from 'lucide-react';
 import { lockerApi } from '@/services/api';
 import { useRFIDScanner } from '@/hooks/useRFIDScanner';
 import type { Locker } from '@/types/backend';
@@ -49,6 +49,13 @@ export function LockerListPage() {
   const [lockerNumber, setLockerNumber] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  
+  // Edit state
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingLocker, setEditingLocker] = useState<Locker | null>(null);
+  const [editLockerNumber, setEditLockerNumber] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   const fetchLockers = useCallback(async () => {
     setIsLoading(true);
@@ -124,6 +131,52 @@ export function LockerListPage() {
     }
   };
 
+  const handleOpenEditDialog = (locker: Locker) => {
+    setEditingLocker(locker);
+    setEditLockerNumber(locker.locker_number || '');
+    setUpdateError(null);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleCloseEditDialog = () => {
+    setIsEditDialogOpen(false);
+    setEditingLocker(null);
+    setEditLockerNumber('');
+    setUpdateError(null);
+  };
+
+  const handleUpdateLocker = async () => {
+    if (!editingLocker || !editLockerNumber.trim()) {
+      setUpdateError('Locker number is required');
+      return;
+    }
+
+    setIsUpdating(true);
+    setUpdateError(null);
+
+    try {
+      const result = await lockerApi.update({
+        locker_id: editingLocker.id,
+        locker_number: editLockerNumber,
+      });
+
+      if (result.success && result.data) {
+        // Update in list
+        setLockers((prev) =>
+          prev.map((l) => (l.id === editingLocker.id ? result.data! : l))
+        );
+        handleCloseEditDialog();
+      } else {
+        setUpdateError(result.error?.message || 'Failed to update locker');
+      }
+    } catch (err) {
+      setUpdateError('An unexpected error occurred');
+      console.error('Update locker error:', err);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   const { isDevelopment } = useRFIDScanner({
     onScan: handleRfidScan,
     enabled: isCreateDialogOpen && !isCreating,
@@ -191,6 +244,7 @@ export function LockerListPage() {
                         <TableHead>Locker Number</TableHead>
                         <TableHead>Registered At</TableHead>
                         <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -211,6 +265,16 @@ export function LockerListPage() {
                           </TableCell>
                           <TableCell>
                             <Badge variant="secondary">Active</Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleOpenEditDialog(locker)}
+                            >
+                              <Pencil className="mr-2 h-4 w-4" />
+                              {locker.locker_number ? 'Edit' : 'Assign Number'}
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -329,6 +393,63 @@ export function LockerListPage() {
               disabled={!scannedRfid || !lockerNumber || isCreating}
             >
               {isCreating ? 'Creating...' : 'Create Locker'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Locker Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingLocker?.locker_number ? 'Edit Locker Number' : 'Assign Locker Number'}
+            </DialogTitle>
+            <DialogDescription>
+              Update the locker number for Locker ID: {editingLocker?.id}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            {updateError && (
+              <ScanFeedback
+                type="error"
+                title="Error"
+                message={updateError}
+              />
+            )}
+
+            {/* Locker Number Input */}
+            <div className="space-y-2">
+              <Label htmlFor="edit-locker-number">Locker Number</Label>
+              <Input
+                id="edit-locker-number"
+                type="text"
+                value={editLockerNumber}
+                onChange={(e) => setEditLockerNumber(e.target.value)}
+                placeholder="e.g., A-101, B-202, C-303"
+                disabled={isUpdating}
+                autoFocus
+              />
+              <p className="text-xs text-muted-foreground">
+                Must be unique for each locker
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={handleCloseEditDialog}
+              disabled={isUpdating}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleUpdateLocker}
+              disabled={!editLockerNumber.trim() || isUpdating}
+            >
+              {isUpdating ? 'Updating...' : 'Update Locker'}
             </Button>
           </DialogFooter>
         </DialogContent>

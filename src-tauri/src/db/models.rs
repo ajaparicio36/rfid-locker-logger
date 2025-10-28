@@ -94,6 +94,7 @@ pub struct LockerLogWithDetails {
     pub id: i32,
     pub student_name: String,
     pub student_id_number: String,
+    pub locker_number: Option<String>,
     pub login_time: NaiveDateTime,
     pub logout_time: Option<NaiveDateTime>,
     pub status: String,

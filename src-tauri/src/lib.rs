@@ -39,6 +39,7 @@ pub fn run() {
             commands::locker_commands::get_all_lockers,
             commands::locker_commands::create_locker,
             commands::locker_commands::check_locker_by_rfid,
+            commands::locker_commands::update_locker,
             // Scan commands
             commands::scan_commands::scan_student_rfid,
             commands::scan_commands::scan_locker_rfid,

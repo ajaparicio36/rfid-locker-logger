@@ -2,7 +2,7 @@ use diesel::prelude::*;
 use chrono::{NaiveDate, NaiveDateTime, Utc};
 use crate::db::models::{LockerLog, NewLockerLog, LockerLogWithDetails};
 use crate::db::DbConnection;
-use crate::schema::{locker_logs, students};
+use crate::schema::{locker_logs, students, lockers};
 use crate::utils::error::AppError;
 
 pub struct LogService;
@@ -98,13 +98,16 @@ impl LogService {
     ) -> Result<Vec<LockerLogWithDetails>, AppError> {
         use crate::schema::locker_logs::dsl as ll_dsl;
         use crate::schema::students::dsl as s_dsl;
+        use crate::schema::lockers::dsl as l_dsl;
 
         let mut query = locker_logs::table
             .inner_join(students::table)
+            .inner_join(lockers::table.on(ll_dsl::locker_id.eq(l_dsl::id)))
             .select((
                 ll_dsl::id,
                 s_dsl::full_name,
                 s_dsl::id_number,
+                l_dsl::locker_number,
                 ll_dsl::login_time,
                 ll_dsl::logout_time,
                 ll_dsl::status,
@@ -127,18 +130,19 @@ impl LogService {
             query = query.filter(ll_dsl::status.eq(status));
         }
 
-        let results: Vec<(i32, String, String, NaiveDateTime, Option<NaiveDateTime>, String)> = 
+        let results: Vec<(i32, String, String, Option<String>, NaiveDateTime, Option<NaiveDateTime>, String)> = 
             query
                 .order(ll_dsl::login_time.desc())
                 .load(conn)?;
 
         let logs = results
             .into_iter()
-            .map(|(id, student_name, student_id_number, login_time, logout_time, status)| {
+            .map(|(id, student_name, student_id_number, locker_number, login_time, logout_time, status)| {
                 LockerLogWithDetails {
                     id,
                     student_name,
                     student_id_number,
+                    locker_number,
                     login_time,
                     logout_time,
                     status,
@@ -170,14 +174,17 @@ impl LogService {
     ) -> Result<Vec<LockerLogWithDetails>, AppError> {
         use crate::schema::locker_logs::dsl as ll_dsl;
         use crate::schema::students::dsl as s_dsl;
+        use crate::schema::lockers::dsl as l_dsl;
 
-        let results: Vec<(i32, String, String, NaiveDateTime, Option<NaiveDateTime>, String)> = 
+        let results: Vec<(i32, String, String, Option<String>, NaiveDateTime, Option<NaiveDateTime>, String)> = 
             locker_logs::table
                 .inner_join(students::table)
+                .inner_join(lockers::table.on(ll_dsl::locker_id.eq(l_dsl::id)))
                 .select((
                     ll_dsl::id,
                     s_dsl::full_name,
                     s_dsl::id_number,
+                    l_dsl::locker_number,
                     ll_dsl::login_time,
                     ll_dsl::logout_time,
                     ll_dsl::status,
@@ -188,11 +195,12 @@ impl LogService {
 
         let logs = results
             .into_iter()
-            .map(|(id, student_name, student_id_number, login_time, logout_time, status)| {
+            .map(|(id, student_name, student_id_number, locker_number, login_time, logout_time, status)| {
                 LockerLogWithDetails {
                     id,
                     student_name,
                     student_id_number,
+                    locker_number,
                     login_time,
                     logout_time,
                     status,

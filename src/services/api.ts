@@ -20,6 +20,7 @@ import type {
   LockerLog,
   Locker,
   CreateLockerRequest,
+  UpdateLockerRequest,
 } from '@/types/backend';
 
 /**
@@ -166,5 +167,12 @@ export const lockerApi = {
    */
   checkByRfid: async (rfid: string): Promise<ApiResponse<Locker | null>> => {
     return invoke<ApiResponse<Locker | null>>('check_locker_by_rfid', { rfid });
+  },
+
+  /**
+   * Update locker number
+   */
+  update: async (request: UpdateLockerRequest): Promise<ApiResponse<Locker>> => {
+    return invoke<ApiResponse<Locker>>('update_locker', { request });
   },
 };

@@ -108,6 +108,41 @@ impl LockerService {
         Ok(result)
     }
 
+    /// Update locker number
+    pub fn update_locker_number(
+        conn: &mut DbConnection,
+        locker_id: i32,
+        locker_number: String,
+    ) -> Result<Locker, AppError> {
+        use crate::schema::lockers::dsl;
+
+        // Validate input
+        if locker_number.trim().is_empty() {
+            return Err(AppError::ValidationError("Locker number cannot be empty".to_string()));
+        }
+
+        // Check if locker exists
+        let _existing = dsl::lockers
+            .filter(dsl::id.eq(locker_id))
+            .first::<Locker>(conn)
+            .optional()?
+            .ok_or_else(|| AppError::NotFound("Locker not found".to_string()))?;
+
+        // Check if locker number already exists (excluding current locker)
+        if let Some(other) = Self::find_by_locker_number(conn, &locker_number)? {
+            if other.id != locker_id {
+                return Err(AppError::Conflict("Locker number already exists".to_string()));
+            }
+        }
+
+        // Update the locker
+        diesel::update(dsl::lockers.filter(dsl::id.eq(locker_id)))
+            .set(dsl::locker_number.eq(&locker_number))
+            .returning(Locker::as_returning())
+            .get_result(conn)
+            .map_err(|e| e.into())
+    }
+
     /// Get locker by ID
     pub fn get_by_id(conn: &mut DbConnection, locker_id: i32) -> Result<Locker, AppError> {
         use crate::schema::lockers::dsl::*;
