@@ -26,6 +26,7 @@ impl LockerService {
     }
 
     /// Register new locker (silently when scanned for first time)
+    /// Note: This is deprecated. Use create_locker instead for new lockers.
     pub fn register_locker(
         conn: &mut DbConnection,
         rfid: String,
@@ -44,6 +45,7 @@ impl LockerService {
 
         let new_locker = NewLocker {
             rfid_hash,
+            locker_number: None,
         };
 
         diesel::insert_into(lockers::table)
@@ -51,6 +53,59 @@ impl LockerService {
             .returning(Locker::as_returning())
             .get_result(conn)
             .map_err(|e| e.into())
+    }
+
+    /// Create a new locker with locker number
+    pub fn create_locker(
+        conn: &mut DbConnection,
+        rfid: String,
+        locker_number: String,
+    ) -> Result<Locker, AppError> {
+        // Validate input
+        if rfid.trim().is_empty() {
+            return Err(AppError::ValidationError("Locker RFID cannot be empty".to_string()));
+        }
+        if locker_number.trim().is_empty() {
+            return Err(AppError::ValidationError("Locker number cannot be empty".to_string()));
+        }
+
+        let rfid_hash = hash_rfid(&rfid);
+
+        // Check if locker already exists
+        if let Some(_) = Self::find_by_rfid(conn, &rfid)? {
+            return Err(AppError::Conflict("Locker with this RFID already exists".to_string()));
+        }
+
+        // Check if locker number already exists
+        if let Some(_) = Self::find_by_locker_number(conn, &locker_number)? {
+            return Err(AppError::Conflict("Locker number already exists".to_string()));
+        }
+
+        let new_locker = NewLocker {
+            rfid_hash,
+            locker_number: Some(locker_number),
+        };
+
+        diesel::insert_into(lockers::table)
+            .values(&new_locker)
+            .returning(Locker::as_returning())
+            .get_result(conn)
+            .map_err(|e| e.into())
+    }
+
+    /// Find locker by locker number
+    pub fn find_by_locker_number(
+        conn: &mut DbConnection,
+        locker_num: &str,
+    ) -> Result<Option<Locker>, AppError> {
+        use crate::schema::lockers::dsl;
+
+        let result = dsl::lockers
+            .filter(dsl::locker_number.eq(locker_num))
+            .first::<Locker>(conn)
+            .optional()?;
+
+        Ok(result)
     }
 
     /// Get locker by ID

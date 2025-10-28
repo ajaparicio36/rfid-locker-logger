@@ -154,10 +154,15 @@ pub async fn scan_locker_rfid(
     }
 
     // Register or get locker
-    let locker = match LockerService::register_locker(&mut conn, locker_rfid) {
-        Ok(l) => l,
+    let locker = match LockerService::find_by_rfid(&mut conn, &locker_rfid) {
+        Ok(Some(l)) => l,
+        Ok(None) => {
+            return Ok(ApiResponse::error(AppError::NotFound(
+                "Locker not found. Please register the locker first.".to_string(),
+            )));
+        }
         Err(e) => {
-            eprintln!("Error registering locker: {:?}", e);
+            eprintln!("Error finding locker: {:?}", e);
             return Ok(ApiResponse::error(e));
         }
     };
