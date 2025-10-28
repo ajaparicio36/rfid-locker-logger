@@ -132,6 +132,32 @@ describe('DepositFlowPage', () => {
     });
   });
 
+  it('should show error when locker is not registered', async () => {
+    const user = userEvent.setup();
+    const mockResponse: ApiResponse<never> = {
+      success: false,
+      error: {
+        type: 'NotFound',
+        message: 'Locker not found. Please register the locker first.',
+      },
+    };
+
+    vi.mocked(invoke).mockResolvedValue(mockResponse);
+    vi.stubEnv('VITE_APP_ENV', 'development');
+
+    renderPage();
+
+    const input = screen.getByRole('textbox');
+    const submitButton = screen.getByRole('button', { name: /submit/i });
+
+    await user.type(input, 'UNREGISTERED_LOCKER');
+    await user.click(submitButton);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Locker not found. Please register the locker first./i)).toBeInTheDocument();
+    });
+  });
+
   it('should redirect to home if no student data in store', () => {
     // Reset the store to clear student data
     useScanStore.getState().reset();

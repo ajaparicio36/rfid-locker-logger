@@ -117,6 +117,23 @@ describe('AdminDashboardPage', () => {
     expect(homeButton).toBeInTheDocument();
   });
 
+  it('should have lockers button', () => {
+    renderPage();
+
+    const lockersButton = screen.getByRole('button', { name: /Lockers/i });
+    expect(lockersButton).toBeInTheDocument();
+  });
+
+  it('should navigate to lockers page when lockers button clicked', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const lockersButton = screen.getByRole('button', { name: /Lockers/i });
+    await user.click(lockersButton);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/admin/lockers');
+  });
+
   it('should navigate to home when home button clicked', async () => {
     const user = userEvent.setup();
     renderPage();

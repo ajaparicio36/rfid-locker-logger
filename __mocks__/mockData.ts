@@ -9,6 +9,7 @@ import type {
   LockerLogWithDetails,
   ScanResult,
   LoginResponse,
+  Locker,
 } from '@/types/backend';
 
 export const mockAdmin: Admin = {
@@ -33,6 +34,24 @@ export const mockStudent2: Student = {
   id_number: '98-7654-32',
   created_at: '2025-10-27T11:00:00Z',
   updated_at: '2025-10-27T11:00:00Z',
+};
+
+export const mockLocker: Locker = {
+  id: 1,
+  locker_number: 'A-101',
+  created_at: '2025-10-27T09:00:00Z',
+};
+
+export const mockLocker2: Locker = {
+  id: 2,
+  locker_number: 'B-202',
+  created_at: '2025-10-27T09:30:00Z',
+};
+
+export const mockLockerNoNumber: Locker = {
+  id: 3,
+  locker_number: null,
+  created_at: '2025-10-26T10:00:00Z',
 };
 
 export const mockLockerLog: LockerLog = {
