@@ -39,12 +39,13 @@ describe('useRFIDScanner', () => {
     const scanTimeout = 300;
     renderHook(() => useRFIDScanner({ onScan, scanTimeout }));
 
-    // Simulate partial scan
+    // Simulate partial scan with at least 5 characters
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'R' }));
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'F' }));
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'I' }));
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'D' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: '1' }));
     });
 
     expect(onScan).not.toHaveBeenCalled();
@@ -54,7 +55,7 @@ describe('useRFIDScanner', () => {
       vi.advanceTimersByTime(scanTimeout + 100);
     });
 
-    expect(onScan).toHaveBeenCalledWith('RFID');
+    expect(onScan).toHaveBeenCalledWith('RFID1');
   });
 
   it('should ignore input when typing in form fields', () => {
@@ -112,9 +113,12 @@ describe('useRFIDScanner', () => {
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'R' }));
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'F' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'I' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'D' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: '1' }));
     });
 
-    expect(result.current.buffer).toBe('RF');
+    expect(result.current.buffer).toBe('RFID1');
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter' }));
@@ -148,11 +152,76 @@ describe('useRFIDScanner', () => {
     // Should not have scanned yet
     expect(onScan).not.toHaveBeenCalled();
 
+    // Add more characters to meet minimum length
     act(() => {
-      vi.advanceTimersByTime(scanTimeout / 2);
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'I' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'D' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: '1' }));
+    });
+
+    // Need to wait full timeout since the last keypress resets it
+    act(() => {
+      vi.advanceTimersByTime(scanTimeout + 50);
     });
 
     // Now it should scan
-    expect(onScan).toHaveBeenCalledWith('RF');
+    expect(onScan).toHaveBeenCalledWith('RFID1');
+  });
+
+  it('should not scan RFID with less than minimum length (default 5)', () => {
+    const onScan = vi.fn();
+    renderHook(() => useRFIDScanner({ onScan }));
+
+    // Simulate short RFID scan (less than 5 characters)
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'A' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'B' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'C' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter' }));
+    });
+
+    expect(onScan).not.toHaveBeenCalled();
+  });
+
+  it('should scan RFID with exactly minimum length', () => {
+    const onScan = vi.fn();
+    renderHook(() => useRFIDScanner({ onScan, minLength: 5 }));
+
+    // Simulate RFID scan with exactly 5 characters
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'A' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'B' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'C' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'D' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'E' }));
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter' }));
+    });
+
+    expect(onScan).toHaveBeenCalledWith('ABCDE');
+  });
+
+  it('should support custom minimum length', () => {
+    const onScan = vi.fn();
+    renderHook(() => useRFIDScanner({ onScan, minLength: 10 }));
+
+    // Simulate RFID scan with less than 10 characters
+    act(() => {
+      'RFID123'.split('').forEach(char => {
+        window.dispatchEvent(new KeyboardEvent('keypress', { key: char }));
+      });
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter' }));
+    });
+
+    expect(onScan).not.toHaveBeenCalled();
+
+    // Now with 10 characters
+    act(() => {
+      'RFID123456'.split('').forEach(char => {
+        window.dispatchEvent(new KeyboardEvent('keypress', { key: char }));
+      });
+      window.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter' }));
+    });
+
+    expect(onScan).toHaveBeenCalledWith('RFID123456');
   });
 });

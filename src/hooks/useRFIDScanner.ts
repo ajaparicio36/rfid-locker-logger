@@ -12,20 +12,22 @@ interface RFIDScannerOptions {
   onScan: (rfid: string) => void;
   enabled?: boolean;
   scanTimeout?: number; // Time to wait for complete scan (ms)
+  minLength?: number; // Minimum RFID length to accept (default: 5)
 }
 
-export function useRFIDScanner({ onScan, enabled = true, scanTimeout = 300 }: RFIDScannerOptions) {
+export function useRFIDScanner({ onScan, enabled = true, scanTimeout = 300, minLength = 5 }: RFIDScannerOptions) {
   const [buffer, setBuffer] = useState('');
   const bufferRef = useRef('');
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const processScan = useCallback((rfid: string) => {
-    if (rfid.trim().length > 0) {
-      onScan(rfid.trim());
+    const trimmedRfid = rfid.trim();
+    if (trimmedRfid.length >= minLength) {
+      onScan(trimmedRfid);
     }
     bufferRef.current = '';
     setBuffer('');
-  }, [onScan]);
+  }, [onScan, minLength]);
 
   useEffect(() => {
     if (!enabled) return;
