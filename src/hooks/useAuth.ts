@@ -16,7 +16,7 @@ export function useAuth() {
     const response = await authApi.loginAdmin(request);
     
     if (response.success && response.data) {
-      setAuth(response.data.admin, response.data.token);
+      setAuth(response.data.admin, response.data.token, request.remember_me);
       return { success: true, data: response.data };
     }
     
@@ -42,7 +42,7 @@ export function useAuth() {
       });
 
       if (loginResponse.success && loginResponse.data) {
-        setAuth(loginResponse.data.admin, loginResponse.data.token);
+        setAuth(loginResponse.data.admin, loginResponse.data.token, true);
         return { success: true, data: loginResponse.data };
       }
     }

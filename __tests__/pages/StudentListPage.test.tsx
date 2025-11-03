@@ -13,6 +13,7 @@ import type { Student } from '@/types/backend';
 vi.mock('@/services/api', () => ({
   studentApi: {
     getAll: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
@@ -133,6 +134,62 @@ describe('StudentListPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/2 students registered/i)).toBeInTheDocument();
+    });
+  });
+
+  it('should show export button when students exist', async () => {
+    vi.mocked(studentApi.getAll).mockResolvedValue({
+      success: true,
+      data: mockStudents,
+    });
+
+    render(
+      <BrowserRouter>
+        <StudentListPage />
+      </BrowserRouter>
+    );
+
+    await waitFor(() => {
+      const exportButton = screen.getByText(/Export CSV/i);
+      expect(exportButton).toBeInTheDocument();
+      expect(exportButton).not.toBeDisabled();
+    });
+  });
+
+  it('should disable export button when no students', async () => {
+    vi.mocked(studentApi.getAll).mockResolvedValue({
+      success: true,
+      data: [],
+    });
+
+    render(
+      <BrowserRouter>
+        <StudentListPage />
+      </BrowserRouter>
+    );
+
+    await waitFor(() => {
+      const exportButton = screen.getByText(/Export CSV/i);
+      expect(exportButton).toBeInTheDocument();
+      expect(exportButton).toBeDisabled();
+    });
+  });
+
+  it('should show delete button for each student', async () => {
+    vi.mocked(studentApi.getAll).mockResolvedValue({
+      success: true,
+      data: mockStudents,
+    });
+
+    render(
+      <BrowserRouter>
+        <StudentListPage />
+      </BrowserRouter>
+    );
+
+    await waitFor(() => {
+      const deleteButtons = screen.getAllByText(/Delete/i);
+      expect(deleteButtons).toHaveLength(2);
     });
   });
 });

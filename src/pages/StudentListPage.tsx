@@ -35,8 +35,9 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { studentApi } from '@/services/api';
 import { Student } from '@/types/backend';
-import { Home, LayoutDashboard, Trash2 } from 'lucide-react';
+import { Home, LayoutDashboard, Trash2, Download } from 'lucide-react';
 import { formatDateTime } from '@/utils/dateFormat';
+import { studentsToCSV, generateCSVFilename } from '@/utils/csvExport';
 
 export function StudentListPage() {
   const navigate = useNavigate();
@@ -103,6 +104,39 @@ export function StudentListPage() {
     setStudentToDelete(null);
   };
 
+  // Handle CSV export
+  const handleExportCSV = useCallback(() => {
+    const csvData = studentsToCSV(students);
+    
+    // Convert to CSV string
+    const csvRows = [
+      csvData.headers.join(','),
+      ...csvData.data.map(row => 
+        row.map(cell => {
+          // Escape cells that contain commas, quotes, or newlines
+          const cellStr = String(cell ?? '');
+          if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')) {
+            return `"${cellStr.replace(/"/g, '""')}"`;
+          }
+          return cellStr;
+        }).join(',')
+      )
+    ];
+    const csvContent = csvRows.join('\n');
+    
+    // Create blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', generateCSVFilename('students'));
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, [students]);
+
   return (
     <Layout>
       <div className="min-h-screen p-8">
@@ -140,10 +174,21 @@ export function StudentListPage() {
           {/* Students Table */}
           <Card>
             <CardHeader>
-              <CardTitle>Students</CardTitle>
-              <CardDescription>
-                {students.length} {students.length === 1 ? 'student' : 'students'} registered
-              </CardDescription>
+              <div className="flex justify-between items-center">
+                <div>
+                  <CardTitle>Students</CardTitle>
+                  <CardDescription>
+                    {students.length} {students.length === 1 ? 'student' : 'students'} registered
+                  </CardDescription>
+                </div>
+                <Button 
+                  onClick={handleExportCSV} 
+                  disabled={students.length === 0}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Export CSV
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               {isLoading ? (

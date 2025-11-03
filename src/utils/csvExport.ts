@@ -2,7 +2,7 @@
  * CSV Export utility
  */
 
-import type { LockerLogWithDetails } from '@/types/backend';
+import type { LockerLogWithDetails, Student } from '@/types/backend';
 
 export interface CSVExportData {
   headers: string[];
@@ -31,6 +31,27 @@ export function logsToCSV(logs: LockerLogWithDetails[]): CSVExportData {
     log.login_time,
     log.logout_time || 'N/A',
     log.status,
+  ]);
+
+  return { headers, data };
+}
+
+/**
+ * Convert students to CSV format
+ */
+export function studentsToCSV(students: Student[]): CSVExportData {
+  const headers = [
+    'ID',
+    'Full Name',
+    'Student ID Number',
+    'Registered At',
+  ];
+
+  const data = students.map((student) => [
+    student.id,
+    student.full_name,
+    student.id_number,
+    student.created_at,
   ]);
 
   return { headers, data };

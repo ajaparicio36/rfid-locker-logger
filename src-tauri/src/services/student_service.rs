@@ -25,6 +25,21 @@ impl StudentService {
         Ok(result)
     }
 
+    /// Find student by ID number
+    pub fn find_by_id_number(
+        conn: &mut DbConnection,
+        id_number: &str,
+    ) -> Result<Option<Student>, AppError> {
+        use crate::schema::students::dsl;
+
+        let result = dsl::students
+            .filter(dsl::id_number.eq(id_number))
+            .first::<Student>(conn)
+            .optional()?;
+
+        Ok(result)
+    }
+
     /// Register new student
     pub fn register_student(
         conn: &mut DbConnection,
@@ -48,6 +63,11 @@ impl StudentService {
         // Check if student already exists with this RFID
         if Self::find_by_rfid(conn, &rfid)?.is_some() {
             return Err(AppError::Conflict("Student with this RFID already exists".to_string()));
+        }
+
+        // Check if student already exists with this ID number
+        if Self::find_by_id_number(conn, &id_number)?.is_some() {
+            return Err(AppError::Conflict("Student with this ID number already exists".to_string()));
         }
 
         let new_student = NewStudent {
@@ -128,6 +148,76 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(found.id, student.id);
+
+        // Test find by ID number
+        let found_by_id = StudentService::find_by_id_number(&mut conn, "2021-12345")
+            .unwrap()
+            .unwrap();
+        assert_eq!(found_by_id.id, student.id);
+
+        // Clean up
+        diesel::delete(students::table).execute(&mut conn).ok();
+    }
+
+    #[test]
+    fn test_duplicate_rfid_rejection() {
+        let pool = establish_connection_pool();
+        let mut conn = pool.get().unwrap();
+
+        // Clean up
+        diesel::delete(students::table).execute(&mut conn).ok();
+
+        // Register first student
+        StudentService::register_student(
+            &mut conn,
+            "RFID123456".to_string(),
+            "John Doe".to_string(),
+            "2021-12345".to_string(),
+        )
+        .unwrap();
+
+        // Try to register with same RFID - should fail
+        let result = StudentService::register_student(
+            &mut conn,
+            "RFID123456".to_string(),
+            "Jane Smith".to_string(),
+            "2021-54321".to_string(),
+        );
+
+        assert!(result.is_err());
+        assert!(matches!(result.unwrap_err(), AppError::Conflict(_)));
+
+        // Clean up
+        diesel::delete(students::table).execute(&mut conn).ok();
+    }
+
+    #[test]
+    fn test_duplicate_id_number_rejection() {
+        let pool = establish_connection_pool();
+        let mut conn = pool.get().unwrap();
+
+        // Clean up
+        diesel::delete(students::table).execute(&mut conn).ok();
+
+        // Register first student
+        StudentService::register_student(
+            &mut conn,
+            "RFID123456".to_string(),
+            "John Doe".to_string(),
+            "2021-12345".to_string(),
+        )
+        .unwrap();
+
+        // Try to register with same ID number - should fail
+        let result = StudentService::register_student(
+            &mut conn,
+            "RFID654321".to_string(),
+            "Jane Smith".to_string(),
+            "2021-12345".to_string(),
+        );
+
+        assert!(result.is_err());
+        assert!(matches!(result.unwrap_err(), AppError::Conflict(_)));
 
         // Clean up
         diesel::delete(students::table).execute(&mut conn).ok();

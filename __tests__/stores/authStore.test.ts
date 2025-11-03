@@ -10,6 +10,8 @@ describe('Auth Store', () => {
   beforeEach(() => {
     // Clear store before each test
     useAuthStore.getState().clearAuth();
+    // Clear localStorage to prevent persistence issues in tests
+    localStorage.clear();
   });
 
   it('should have initial state', () => {
@@ -17,6 +19,7 @@ describe('Auth Store', () => {
     expect(state.admin).toBeNull();
     expect(state.token).toBeNull();
     expect(state.isAuthenticated).toBe(false);
+    expect(state.rememberMe).toBe(false);
   });
 
   it('should set authentication', () => {
@@ -29,13 +32,27 @@ describe('Auth Store', () => {
     expect(state.admin).toEqual(mockAdmin);
     expect(state.token).toBe(token);
     expect(state.isAuthenticated).toBe(true);
+    expect(state.rememberMe).toBe(false); // Default is false
+  });
+
+  it('should set authentication with remember me', () => {
+    const { setAuth } = useAuthStore.getState();
+    const token = 'test-token-123';
+
+    setAuth(mockAdmin, token, true);
+
+    const state = useAuthStore.getState();
+    expect(state.admin).toEqual(mockAdmin);
+    expect(state.token).toBe(token);
+    expect(state.isAuthenticated).toBe(true);
+    expect(state.rememberMe).toBe(true);
   });
 
   it('should clear authentication', () => {
     const { setAuth, clearAuth } = useAuthStore.getState();
     
     // First set auth
-    setAuth(mockAdmin, 'test-token');
+    setAuth(mockAdmin, 'test-token', true);
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
 
     // Then clear
@@ -45,6 +62,7 @@ describe('Auth Store', () => {
     expect(state.admin).toBeNull();
     expect(state.token).toBeNull();
     expect(state.isAuthenticated).toBe(false);
+    expect(state.rememberMe).toBe(false);
   });
 
   it('should update admin', () => {
