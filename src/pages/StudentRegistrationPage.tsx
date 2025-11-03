@@ -3,7 +3,7 @@
  */
 
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -44,14 +44,13 @@ type RegistrationFormData = z.infer<typeof registrationSchema>;
 
 export function StudentRegistrationPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const rfid = searchParams.get('rfid');
+  const { currentStudentRfid, setStudent, reset } = useScanStore();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const { setStudent } = useScanStore();
 
   // Redirect to home after 60 seconds of inactivity
   useIdleTimeout(() => {
+    reset();
     navigate('/');
   }, 60000);
 
@@ -63,8 +62,8 @@ export function StudentRegistrationPage() {
     },
   });
 
-  // If no RFID in URL, show error
-  if (!rfid) {
+  // If no RFID in store, redirect to home
+  if (!currentStudentRfid) {
     return (
       <Layout>
         <div className="min-h-screen flex items-center justify-center p-4">
@@ -72,8 +71,8 @@ export function StudentRegistrationPage() {
             <CardContent className="pt-6">
               <ScanFeedback
                 type="error"
-                title="No RFID provided"
-                message="Please scan a student ID card first."
+                title="Session Expired"
+                message="Please scan your student ID card again."
               />
               <Button
                 className="w-full mt-4"
@@ -89,18 +88,20 @@ export function StudentRegistrationPage() {
   }
 
   const onSubmit = async (data: RegistrationFormData) => {
+    if (!currentStudentRfid) return;
+    
     setIsLoading(true);
     setError(null);
 
     try {
       const result = await studentApi.register({
-        rfid,
+        rfid: currentStudentRfid,
         ...data,
       });
 
       if (result.success && result.data) {
         // Store student in scan store
-        setStudent(result.data, rfid);
+        setStudent(result.data, currentStudentRfid);
 
         // Navigate to deposit flow
         navigate('/deposit');
@@ -122,7 +123,7 @@ export function StudentRegistrationPage() {
           <CardHeader className="text-center">
             <CardTitle className="text-3xl">Register New Student</CardTitle>
             <CardDescription className="text-lg">
-              RFID: <span className="font-mono font-semibold">{rfid}</span>
+              Please complete your registration
             </CardDescription>
           </CardHeader>
           <CardContent>

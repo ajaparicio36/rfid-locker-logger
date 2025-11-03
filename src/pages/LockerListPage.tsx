@@ -30,10 +30,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Home, Plus, X, Pencil } from 'lucide-react';
+import { Home, Plus, X, Pencil, Trash2 } from 'lucide-react';
 import { lockerApi } from '@/services/api';
 import { useRFIDScanner } from '@/hooks/useRFIDScanner';
 import type { Locker } from '@/types/backend';
@@ -56,6 +66,10 @@ export function LockerListPage() {
   const [editLockerNumber, setEditLockerNumber] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+
+  // Delete state
+  const [lockerToDelete, setLockerToDelete] = useState<Locker | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchLockers = useCallback(async () => {
     setIsLoading(true);
@@ -138,11 +152,39 @@ export function LockerListPage() {
     setIsEditDialogOpen(true);
   };
 
-  const handleCloseEditDialog = () => {
+  const handleCancelEdit = () => {
     setIsEditDialogOpen(false);
     setEditingLocker(null);
     setEditLockerNumber('');
     setUpdateError(null);
+  };
+
+  // Delete handlers
+  const handleDeleteClick = (locker: Locker) => {
+    setLockerToDelete(locker);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!lockerToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await lockerApi.delete(lockerToDelete.id);
+      // Remove from local state
+      setLockers(lockers.filter((l) => l.id !== lockerToDelete.id));
+      setLockerToDelete(null);
+    } catch (err) {
+      console.error('Failed to delete locker:', err);
+      // Could add error toast here
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    if (!isDeleting) {
+      setLockerToDelete(null);
+    }
   };
 
   const handleUpdateLocker = async () => {
@@ -165,7 +207,7 @@ export function LockerListPage() {
         setLockers((prev) =>
           prev.map((l) => (l.id === editingLocker.id ? result.data! : l))
         );
-        handleCloseEditDialog();
+        handleCancelEdit();
       } else {
         setUpdateError(result.error?.message || 'Failed to update locker');
       }
@@ -267,14 +309,23 @@ export function LockerListPage() {
                             <Badge variant="secondary">Active</Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleOpenEditDialog(locker)}
-                            >
-                              <Pencil className="mr-2 h-4 w-4" />
-                              {locker.locker_number ? 'Edit' : 'Assign Number'}
-                            </Button>
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenEditDialog(locker)}
+                              >
+                                <Pencil className="mr-2 h-4 w-4" />
+                                {locker.locker_number ? 'Edit' : 'Assign Number'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleDeleteClick(locker)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -314,7 +365,7 @@ export function LockerListPage() {
                   <div className="flex gap-2 mt-2">
                     <Input
                       id="locker-rfid"
-                      type="text"
+                      type="password"
                       value={scannedRfid}
                       onChange={(e) => setScannedRfid(e.target.value)}
                       placeholder="Enter locker RFID..."
@@ -331,6 +382,11 @@ export function LockerListPage() {
                       </Button>
                     )}
                   </div>
+                  {scannedRfid && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      RFID captured ({scannedRfid.length} characters)
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div>
@@ -440,7 +496,7 @@ export function LockerListPage() {
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={handleCloseEditDialog}
+              onClick={handleCancelEdit}
               disabled={isUpdating}
             >
               Cancel
@@ -454,6 +510,39 @@ export function LockerListPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={lockerToDelete !== null}
+        onOpenChange={(open) => !open && handleDeleteCancel()}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Locker</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete locker{' '}
+              {lockerToDelete?.locker_number ? (
+                <strong>#{lockerToDelete.locker_number}</strong>
+              ) : (
+                <strong>ID {lockerToDelete?.id}</strong>
+              )}
+              ? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleDeleteCancel} disabled={isDeleting}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Layout>
   );
 }

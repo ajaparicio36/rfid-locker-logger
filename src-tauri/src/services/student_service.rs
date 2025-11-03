@@ -82,6 +82,20 @@ impl StudentService {
             .first::<Student>(conn)
             .map_err(|e| e.into())
     }
+
+    /// Delete student by ID
+    pub fn delete_student(conn: &mut DbConnection, student_id: i32) -> Result<(), AppError> {
+        use crate::schema::students::dsl::*;
+
+        // Check if student exists
+        let _student = Self::get_by_id(conn, student_id)?;
+
+        // Delete the student
+        diesel::delete(students.filter(id.eq(student_id)))
+            .execute(conn)?;
+
+        Ok(())
+    }
 }
 
 #[cfg(test)]

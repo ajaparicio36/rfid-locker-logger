@@ -162,6 +162,20 @@ impl LockerService {
             .load::<Locker>(conn)
             .map_err(|e| e.into())
     }
+
+    /// Delete locker by ID
+    pub fn delete_locker(conn: &mut DbConnection, locker_id: i32) -> Result<(), AppError> {
+        use crate::schema::lockers::dsl::*;
+
+        // Check if locker exists
+        let _locker = Self::get_by_id(conn, locker_id)?;
+
+        // Delete the locker
+        diesel::delete(lockers.filter(id.eq(locker_id)))
+            .execute(conn)?;
+
+        Ok(())
+    }
 }
 
 #[cfg(test)]

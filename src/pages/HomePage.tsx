@@ -20,7 +20,7 @@ import { UserCog } from 'lucide-react';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { setStage, setScanResult, setStudent, setError, reset } = useScanStore();
+  const { setStage, setScanResult, setStudent, setStudentRfid, setError, reset } = useScanStore();
   const [isProcessing, setIsProcessing] = useState(false);
   const [showRetrieveSuccess, setShowRetrieveSuccess] = useState(false);
   const [retrieveMessage, setRetrieveMessage] = useState('');
@@ -48,7 +48,9 @@ export function HomePage() {
 
         switch (action) {
           case 'register':
-            navigate(`/register?rfid=${encodeURIComponent(rfid)}`);
+            // Store RFID temporarily for registration
+            setStudentRfid(rfid);
+            navigate('/register');
             break;
 
           case 'deposit':
@@ -77,7 +79,7 @@ export function HomePage() {
     } finally {
       setIsProcessing(false);
     }
-  }, [setStage, setScanResult, setStudent, setError, navigate, handleReset]);
+  }, [setStage, setScanResult, setStudent, setStudentRfid, setError, navigate, handleReset]);
 
   const { isDevelopment, manualScan } = useRFIDScanner({
     onScan: handleScan,

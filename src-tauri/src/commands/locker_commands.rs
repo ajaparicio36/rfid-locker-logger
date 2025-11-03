@@ -85,3 +85,20 @@ pub async fn update_locker(
         Err(e) => Ok(ApiResponse::error(e)),
     }
 }
+
+/// Delete locker by ID
+#[tauri::command]
+pub async fn delete_locker(
+    pool: State<'_, DbPool>,
+    locker_id: i32,
+) -> Result<ApiResponse<()>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    match LockerService::delete_locker(&mut conn, locker_id) {
+        Ok(_) => Ok(ApiResponse::success_with_message(
+            (),
+            "Locker deleted successfully".to_string(),
+        )),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}

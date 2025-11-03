@@ -39,6 +39,22 @@ impl LogService {
         Ok(result)
     }
 
+    /// Check if locker has an active session
+    pub fn get_active_locker_session(
+        conn: &mut DbConnection,
+        locker_id: i32,
+    ) -> Result<Option<LockerLog>, AppError> {
+        use crate::schema::locker_logs::dsl;
+
+        let result = dsl::locker_logs
+            .filter(dsl::locker_id.eq(locker_id))
+            .filter(dsl::status.eq("active"))
+            .first::<LockerLog>(conn)
+            .optional()?;
+
+        Ok(result)
+    }
+
     /// Create a new locker session (bag deposit)
     pub fn deposit_bag(
         conn: &mut DbConnection,
@@ -49,6 +65,13 @@ impl LogService {
         if let Some(_) = Self::get_active_session(conn, student_id)? {
             return Err(AppError::Conflict(
                 "Student already has an active locker session".to_string(),
+            ));
+        }
+
+        // Check if locker is already occupied
+        if let Some(_) = Self::get_active_locker_session(conn, locker_id)? {
+            return Err(AppError::Conflict(
+                "This locker is already occupied".to_string(),
             ));
         }
 
@@ -253,6 +276,53 @@ mod tests {
         let completed = LogService::retrieve_bag(&mut conn, student.id).unwrap();
         assert_eq!(completed.status, "completed");
         assert!(completed.logout_time.is_some());
+
+        // Clean up
+        diesel::delete(locker_logs::table).execute(&mut conn).ok();
+        diesel::delete(students::table).execute(&mut conn).ok();
+        diesel::delete(crate::schema::lockers::table).execute(&mut conn).ok();
+    }
+
+    #[test]
+    fn test_cannot_deposit_in_occupied_locker() {
+        let pool = establish_connection_pool();
+        let mut conn = pool.get().unwrap();
+
+        // Clean up
+        diesel::delete(locker_logs::table).execute(&mut conn).ok();
+        diesel::delete(students::table).execute(&mut conn).ok();
+        diesel::delete(crate::schema::lockers::table).execute(&mut conn).ok();
+
+        // Create two students and one locker
+        let student1 = StudentService::register_student(
+            &mut conn,
+            "RFID123".to_string(),
+            "John Doe".to_string(),
+            "2021-001".to_string(),
+        )
+        .unwrap();
+
+        let student2 = StudentService::register_student(
+            &mut conn,
+            "RFID456".to_string(),
+            "Jane Smith".to_string(),
+            "2021-002".to_string(),
+        )
+        .unwrap();
+
+        let locker = LockerService::register_locker(
+            &mut conn,
+            "LOCKER123".to_string(),
+        )
+        .unwrap();
+
+        // First student deposits bag
+        LogService::deposit_bag(&mut conn, student1.id, locker.id).unwrap();
+
+        // Second student tries to deposit in same locker - should fail
+        let result = LogService::deposit_bag(&mut conn, student2.id, locker.id);
+        assert!(result.is_err());
+        assert!(matches!(result.unwrap_err(), AppError::Conflict(_)));
 
         // Clean up
         diesel::delete(locker_logs::table).execute(&mut conn).ok();

@@ -12,6 +12,7 @@ import { StudentRegistrationPage } from '@/pages/StudentRegistrationPage';
 import { DepositFlowPage } from '@/pages/DepositFlowPage';
 import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
 import { LockerListPage } from '@/pages/LockerListPage';
+import { StudentListPage } from '@/pages/StudentListPage';
 import { authApi } from '@/services/api';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -76,6 +77,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <LockerListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/students"
+              element={
+                <ProtectedRoute>
+                  <StudentListPage />
                 </ProtectedRoute>
               }
             />

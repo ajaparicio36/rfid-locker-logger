@@ -94,6 +94,13 @@ export const studentApi = {
   getById: async (studentId: number): Promise<ApiResponse<Student>> => {
     return invoke<ApiResponse<Student>>('get_student_by_id', { studentId });
   },
+
+  /**
+   * Delete student by ID
+   */
+  delete: async (studentId: number): Promise<ApiResponse<void>> => {
+    return invoke<ApiResponse<void>>('delete_student', { studentId });
+  },
 };
 
 /**
@@ -174,5 +181,12 @@ export const lockerApi = {
    */
   update: async (request: UpdateLockerRequest): Promise<ApiResponse<Locker>> => {
     return invoke<ApiResponse<Locker>>('update_locker', { request });
+  },
+
+  /**
+   * Delete locker by ID
+   */
+  delete: async (lockerId: number): Promise<ApiResponse<void>> => {
+    return invoke<ApiResponse<void>>('delete_locker', { lockerId });
   },
 };

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { StudentRegistrationPage } from '@/pages/StudentRegistrationPage';
 import { invoke } from '@tauri-apps/api/core';
 import type { ApiResponse } from '@/types/backend';
+import { useScanStore } from '@/stores/scanStore';
 
 // Mock router
 const mockNavigate = vi.fn();
@@ -21,35 +22,48 @@ vi.mock('@tauri-apps/api/core');
 describe('StudentRegistrationPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Reset the store before each test
+    useScanStore.getState().reset();
   });
 
   const renderPageWithRfid = (rfid: string = 'RFID12345') => {
+    // Set RFID in store before rendering
+    useScanStore.setState({ currentStudentRfid: rfid });
+    
     return render(
-      <MemoryRouter initialEntries={[`/register?rfid=${rfid}`]}>
+      <MemoryRouter initialEntries={['/register']}>
         <StudentRegistrationPage />
       </MemoryRouter>
     );
   };
 
-  it('should render registration form with RFID from URL', () => {
+  it('should render registration form when RFID is in store', () => {
     renderPageWithRfid('TESTRFID123');
 
     expect(screen.getByText(/Register New Student/i)).toBeInTheDocument();
-    // RFID is displayed in a span within the CardDescription
-    expect(screen.getByText('TESTRFID123')).toBeInTheDocument();
+    expect(screen.getByText(/Please complete your registration/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Student ID Number/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Register Student/i })).toBeInTheDocument();
   });
 
-  it('should show error if no RFID in URL', () => {
+  it('should show error if no RFID in store', () => {
     render(
       <MemoryRouter initialEntries={['/register']}>
         <StudentRegistrationPage />
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/No RFID provided/i)).toBeInTheDocument();
+    expect(screen.getByText(/Session Expired/i)).toBeInTheDocument();
+    expect(screen.getByText(/Please scan your student ID card again/i)).toBeInTheDocument();
+  });
+
+  it('should not display RFID value anywhere on the page', () => {
+    renderPageWithRfid('SECRETRFID123');
+
+    // RFID should not be visible anywhere
+    expect(screen.queryByText(/SECRETRFID123/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/RFID:/i)).not.toBeInTheDocument();
   });
 
   it('should show validation errors for empty fields', async () => {

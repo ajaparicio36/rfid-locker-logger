@@ -74,3 +74,20 @@ pub async fn get_student_by_id(
         Err(e) => Ok(ApiResponse::error(e)),
     }
 }
+
+/// Delete student by ID
+#[tauri::command]
+pub async fn delete_student(
+    pool: State<'_, DbPool>,
+    student_id: i32,
+) -> Result<ApiResponse<()>, String> {
+    let mut conn = pool.get().map_err(|e| e.to_string())?;
+
+    match StudentService::delete_student(&mut conn, student_id) {
+        Ok(_) => Ok(ApiResponse::success_with_message(
+            (),
+            "Student deleted successfully".to_string(),
+        )),
+        Err(e) => Ok(ApiResponse::error(e)),
+    }
+}

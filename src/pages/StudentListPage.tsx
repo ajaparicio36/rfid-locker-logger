@@ -1,0 +1,226 @@
+/**
+ * StudentListPage - View all registered students
+ */
+
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Layout } from '@/components/Layout';
+import { ScanFeedback } from '@/components/ScanFeedback';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Spinner } from '@/components/ui/spinner';
+import { studentApi } from '@/services/api';
+import { Student } from '@/types/backend';
+import { Home, LayoutDashboard, Trash2 } from 'lucide-react';
+import { formatDateTime } from '@/utils/dateFormat';
+
+export function StudentListPage() {
+  const navigate = useNavigate();
+  const [students, setStudents] = useState<Student[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const fetchStudents = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await studentApi.getAll();
+
+      if (result.success && result.data) {
+        setStudents(result.data);
+      } else {
+        setError(result.error?.message || 'Failed to fetch students');
+      }
+    } catch (err) {
+      setError('An unexpected error occurred');
+      console.error('Fetch students error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  // Fetch students on mount
+  useEffect(() => {
+    fetchStudents();
+  }, [fetchStudents]);
+
+  const handleDeleteClick = (student: Student) => {
+    setStudentToDelete(student);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!studentToDelete) return;
+
+    setIsDeleting(true);
+    setError(null);
+
+    try {
+      const result = await studentApi.delete(studentToDelete.id);
+
+      if (result.success) {
+        // Remove from list
+        setStudents((prev) => prev.filter((s) => s.id !== studentToDelete.id));
+        setStudentToDelete(null);
+      } else {
+        setError(result.error?.message || 'Failed to delete student');
+      }
+    } catch (err) {
+      setError('An unexpected error occurred');
+      console.error('Delete student error:', err);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setStudentToDelete(null);
+  };
+
+  return (
+    <Layout>
+      <div className="min-h-screen p-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-4xl font-bold">Registered Students</h1>
+              <p className="text-muted-foreground mt-2">
+                View all registered students in the system
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={() => navigate('/admin/dashboard')} variant="outline">
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Dashboard
+              </Button>
+              <Button onClick={() => navigate('/')} variant="outline">
+                <Home className="mr-2 h-4 w-4" />
+                Home
+              </Button>
+            </div>
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <ScanFeedback
+              type="error"
+              title="Error"
+              message={error}
+              className="mb-8"
+            />
+          )}
+
+          {/* Students Table */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Students</CardTitle>
+              <CardDescription>
+                {students.length} {students.length === 1 ? 'student' : 'students'} registered
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="flex justify-center items-center py-12">
+                  <Spinner className="h-8 w-8" />
+                  <p className="ml-4 text-muted-foreground">Loading students...</p>
+                </div>
+              ) : students.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground text-lg">
+                    No students registered yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>ID</TableHead>
+                        <TableHead>Full Name</TableHead>
+                        <TableHead>Student ID Number</TableHead>
+                        <TableHead>Registered At</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {students.map((student) => (
+                        <TableRow key={student.id}>
+                          <TableCell className="font-medium">{student.id}</TableCell>
+                          <TableCell>{student.full_name}</TableCell>
+                          <TableCell className="font-mono">{student.id_number}</TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {formatDateTime(student.created_at)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleDeleteClick(student)}
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!studentToDelete} onOpenChange={handleDeleteCancel}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Student</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{studentToDelete?.full_name}</strong>?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Layout>
+  );
+}
