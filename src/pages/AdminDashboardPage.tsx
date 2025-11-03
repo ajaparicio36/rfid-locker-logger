@@ -125,76 +125,80 @@ export function AdminDashboardPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen p-8">
+      <div className="min-h-screen p-8 bg-gradient-to-br from-background via-background to-muted/20">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-10 gap-6">
             <div>
-              <h1 className="text-4xl font-bold">Admin Dashboard</h1>
-              <p className="text-muted-foreground mt-2">
-                Welcome back, <span className="font-semibold">{admin?.name}</span>
+              <h1 className="text-6xl font-extrabold tracking-tight bg-gradient-to-br from-primary via-primary to-blue-600 bg-clip-text text-transparent mb-3">
+                Admin Dashboard
+              </h1>
+              <p className="text-xl text-muted-foreground mt-3 font-medium">
+                Welcome back, <span className="font-bold text-foreground">{admin?.name}</span>
               </p>
             </div>
-            <div className="flex gap-2">
-              <Button onClick={() => navigate('/admin/students')} variant="outline">
-                <Users className="mr-2 h-4 w-4" />
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={() => navigate('/admin/students')} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <Users className="mr-2 h-5 w-5" />
                 Students
               </Button>
-              <Button onClick={() => navigate('/admin/lockers')} variant="outline">
-                <Package className="mr-2 h-4 w-4" />
+              <Button onClick={() => navigate('/admin/lockers')} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <Package className="mr-2 h-5 w-5" />
                 Lockers
               </Button>
-              <Button onClick={() => navigate('/')} variant="outline">
-                <Home className="mr-2 h-4 w-4" />
+              <Button onClick={() => navigate('/')} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <Home className="mr-2 h-5 w-5" />
                 Home
               </Button>
-              <Button onClick={handleLogout} variant="outline">
-                <LogOut className="mr-2 h-4 w-4" />
+              <Button onClick={handleLogout} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <LogOut className="mr-2 h-5 w-5" />
                 Logout
               </Button>
             </div>
           </div>
 
           {/* Filters Card */}
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle>Filters</CardTitle>
-              <CardDescription>Filter logs by date range and status</CardDescription>
+          <Card className="mb-10 shadow-lg border-0">
+            <CardHeader className="pb-6">
+              <CardTitle className="text-3xl font-bold">Filters</CardTitle>
+              <CardDescription className="text-base font-medium">Filter logs by date range and status</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Start Date */}
-                <div className="space-y-2">
-                  <Label htmlFor="start-date">Start Date</Label>
+                <div className="space-y-3">
+                  <Label htmlFor="start-date" className="text-base font-semibold">Start Date</Label>
                   <Input
                     id="start-date"
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
+                    className="h-11 text-base"
                   />
                 </div>
 
                 {/* End Date */}
-                <div className="space-y-2">
-                  <Label htmlFor="end-date">End Date</Label>
+                <div className="space-y-3">
+                  <Label htmlFor="end-date" className="text-base font-semibold">End Date</Label>
                   <Input
                     id="end-date"
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
+                    className="h-11 text-base"
                   />
                 </div>
 
                 {/* Status Filter */}
-                <div className="space-y-2">
-                  <Label htmlFor="status-filter">Status</Label>
+                <div className="space-y-3">
+                  <Label htmlFor="status-filter" className="text-base font-semibold">Status</Label>
                   <Select
                     value={statusFilter}
                     onValueChange={(value: 'active' | 'completed' | 'all') =>
                       setStatusFilter(value)
                     }
                   >
-                    <SelectTrigger id="status-filter">
+                    <SelectTrigger id="status-filter" className="h-11 text-base">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -207,12 +211,13 @@ export function AdminDashboardPage() {
               </div>
 
               {/* Export Button */}
-              <div className="mt-4 flex justify-end">
+              <div className="mt-6 flex justify-end">
                 <Button 
                   onClick={handleExportCSV} 
                   disabled={logs.length === 0}
+                  className="h-11 px-6 text-base font-semibold"
                 >
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download className="mr-2 h-5 w-5" />
                   Export CSV
                 </Button>
               </div>
@@ -225,41 +230,41 @@ export function AdminDashboardPage() {
               type="error"
               title="Error"
               message={error}
-              className="mb-8"
+              className="mb-10"
             />
           )}
 
           {/* Logs Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Locker Logs</CardTitle>
-              <CardDescription>
+          <Card className="shadow-lg border-0">
+            <CardHeader className="pb-6">
+              <CardTitle className="text-3xl font-bold">Locker Logs</CardTitle>
+              <CardDescription className="text-base font-medium">
                 {logs.length} {logs.length === 1 ? 'log' : 'logs'} found
               </CardDescription>
             </CardHeader>
             <CardContent>
               {isLoading ? (
-                <div className="flex justify-center items-center py-12">
-                  <Spinner className="h-8 w-8" />
-                  <span className="ml-2">Loading logs...</span>
+                <div className="flex justify-center items-center py-16">
+                  <Spinner className="h-10 w-10" />
+                  <span className="ml-3 text-lg font-medium">Loading logs...</span>
                 </div>
               ) : logs.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg">No logs found</p>
-                  <p className="text-sm mt-2">Try adjusting your filters</p>
+                <div className="text-center py-16 text-muted-foreground">
+                  <p className="text-xl font-medium">No logs found</p>
+                  <p className="text-base mt-2">Try adjusting your filters</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead>Student Name</TableHead>
-                        <TableHead>ID Number</TableHead>
-                        <TableHead>Locker</TableHead>
-                        <TableHead>Check-in Time</TableHead>
-                        <TableHead>Check-out Time</TableHead>
-                        <TableHead>Duration</TableHead>
-                        <TableHead>Status</TableHead>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="text-base font-bold">Student Name</TableHead>
+                        <TableHead className="text-base font-bold">ID Number</TableHead>
+                        <TableHead className="text-base font-bold">Locker</TableHead>
+                        <TableHead className="text-base font-bold">Check-in Time</TableHead>
+                        <TableHead className="text-base font-bold">Check-out Time</TableHead>
+                        <TableHead className="text-base font-bold">Duration</TableHead>
+                        <TableHead className="text-base font-bold">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -273,27 +278,27 @@ export function AdminDashboardPage() {
                           : null;
 
                         return (
-                          <TableRow key={log.id}>
-                            <TableCell className="font-medium">
+                          <TableRow key={log.id} className="hover:bg-muted/50">
+                            <TableCell className="font-semibold text-base">
                               {log.student_name}
                             </TableCell>
-                            <TableCell>{log.student_id_number}</TableCell>
+                            <TableCell className="font-mono text-base">{log.student_id_number}</TableCell>
                             <TableCell>
                               {log.locker_number ? (
-                                <Badge variant="outline">{log.locker_number}</Badge>
+                                <Badge variant="outline" className="text-sm font-semibold">{log.locker_number}</Badge>
                               ) : (
-                                <span className="text-muted-foreground text-sm">—</span>
+                                <span className="text-muted-foreground text-base">—</span>
                               )}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="text-base">
                               {formatDateTime(log.login_time)}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="text-base">
                               {log.logout_time
                                 ? formatDateTime(log.logout_time)
                                 : '—'}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="text-base font-medium">
                               {duration !== null ? `${duration} min` : '—'}
                             </TableCell>
                             <TableCell>
@@ -303,6 +308,7 @@ export function AdminDashboardPage() {
                                     ? 'default'
                                     : 'secondary'
                                 }
+                                className="text-sm font-semibold px-3 py-1"
                               >
                                 {log.status}
                               </Badge>

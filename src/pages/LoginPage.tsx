@@ -65,32 +65,38 @@ export function LoginPage() {
   };
 
   return (
-    <Layout className="flex items-center justify-center">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Admin Login</CardTitle>
-          <CardDescription>Sign in to access the admin dashboard</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <Layout>
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+          <CardHeader className="text-center pb-8 pt-10 px-8">
+            <CardTitle className="text-5xl font-bold tracking-tight mb-3">Admin Login</CardTitle>
+            <CardDescription className="text-lg font-medium">Sign in to access the admin dashboard</CardDescription>
+          </CardHeader>
+          <CardContent className="px-8 pb-10">
           {error && (
             <ScanFeedback
               type="error"
               title="Login Failed"
               message={error}
-              className="mb-4"
+              className="mb-6"
             />
           )}
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel className="text-base font-semibold">Email</FormLabel>
                     <FormControl>
-                      <Input {...field} type="email" placeholder="admin@example.com" />
+                      <Input 
+                        {...field} 
+                        type="email" 
+                        placeholder="admin@example.com"
+                        className="h-12 text-base"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -102,9 +108,14 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel className="text-base font-semibold">Password</FormLabel>
                     <FormControl>
-                      <Input {...field} type="password" placeholder="••••••••" />
+                      <Input 
+                        {...field} 
+                        type="password" 
+                        placeholder="••••••••"
+                        className="h-12 text-base"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -115,27 +126,29 @@ export function LoginPage() {
                 control={form.control}
                 name="rememberMe"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 pt-2">
                     <FormControl>
                       <Checkbox
                         checked={field.value}
                         onCheckedChange={field.onChange}
+                        className="mt-0.5"
                       />
                     </FormControl>
                     <div className="space-y-1 leading-none">
-                      <FormLabel>Remember me</FormLabel>
+                      <FormLabel className="text-base font-medium cursor-pointer">Remember me</FormLabel>
                     </div>
                   </FormItem>
                 )}
               />
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" className="w-full h-12 text-lg font-semibold" disabled={isLoading}>
                 {isLoading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
+      </div>
     </Layout>
   );
 }

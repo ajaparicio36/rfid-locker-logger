@@ -139,23 +139,25 @@ export function StudentListPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen p-8">
+      <div className="min-h-screen p-8 bg-gradient-to-br from-background via-background to-muted/20">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-10 gap-6">
             <div>
-              <h1 className="text-4xl font-bold">Registered Students</h1>
-              <p className="text-muted-foreground mt-2">
+              <h1 className="text-6xl font-extrabold tracking-tight bg-gradient-to-br from-primary via-primary to-blue-600 bg-clip-text text-transparent mb-3">
+                Registered Students
+              </h1>
+              <p className="text-xl text-muted-foreground mt-3 font-medium">
                 View all registered students in the system
               </p>
             </div>
-            <div className="flex gap-2">
-              <Button onClick={() => navigate('/admin/dashboard')} variant="outline">
-                <LayoutDashboard className="mr-2 h-4 w-4" />
+            <div className="flex gap-3">
+              <Button onClick={() => navigate('/admin/dashboard')} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <LayoutDashboard className="mr-2 h-5 w-5" />
                 Dashboard
               </Button>
-              <Button onClick={() => navigate('/')} variant="outline">
-                <Home className="mr-2 h-4 w-4" />
+              <Button onClick={() => navigate('/')} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <Home className="mr-2 h-5 w-5" />
                 Home
               </Button>
             </div>
@@ -167,60 +169,61 @@ export function StudentListPage() {
               type="error"
               title="Error"
               message={error}
-              className="mb-8"
+              className="mb-10"
             />
           )}
 
           {/* Students Table */}
-          <Card>
-            <CardHeader>
-              <div className="flex justify-between items-center">
+          <Card className="shadow-lg border-0">
+            <CardHeader className="pb-6">
+              <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <div>
-                  <CardTitle>Students</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="text-3xl font-bold">Students</CardTitle>
+                  <CardDescription className="text-base font-medium mt-2">
                     {students.length} {students.length === 1 ? 'student' : 'students'} registered
                   </CardDescription>
                 </div>
                 <Button 
                   onClick={handleExportCSV} 
                   disabled={students.length === 0}
+                  className="h-11 px-6 text-base font-semibold"
                 >
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download className="mr-2 h-5 w-5" />
                   Export CSV
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               {isLoading ? (
-                <div className="flex justify-center items-center py-12">
-                  <Spinner className="h-8 w-8" />
-                  <p className="ml-4 text-muted-foreground">Loading students...</p>
+                <div className="flex justify-center items-center py-16">
+                  <Spinner className="h-10 w-10" />
+                  <p className="ml-4 text-lg text-muted-foreground font-medium">Loading students...</p>
                 </div>
               ) : students.length === 0 ? (
-                <div className="text-center py-12">
-                  <p className="text-muted-foreground text-lg">
+                <div className="text-center py-16">
+                  <p className="text-xl text-muted-foreground font-medium">
                     No students registered yet.
                   </p>
                 </div>
               ) : (
-                <div className="rounded-md border">
+                <div className="rounded-md border overflow-hidden">
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead>ID</TableHead>
-                        <TableHead>Full Name</TableHead>
-                        <TableHead>Student ID Number</TableHead>
-                        <TableHead>Registered At</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="text-base font-bold">ID</TableHead>
+                        <TableHead className="text-base font-bold">Full Name</TableHead>
+                        <TableHead className="text-base font-bold">Student ID Number</TableHead>
+                        <TableHead className="text-base font-bold">Registered At</TableHead>
+                        <TableHead className="text-right text-base font-bold">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {students.map((student) => (
-                        <TableRow key={student.id}>
-                          <TableCell className="font-medium">{student.id}</TableCell>
-                          <TableCell>{student.full_name}</TableCell>
-                          <TableCell className="font-mono">{student.id_number}</TableCell>
-                          <TableCell className="text-muted-foreground">
+                        <TableRow key={student.id} className="hover:bg-muted/50">
+                          <TableCell className="font-mono text-base">{student.id}</TableCell>
+                          <TableCell className="font-semibold text-base">{student.full_name}</TableCell>
+                          <TableCell className="font-mono text-base">{student.id_number}</TableCell>
+                          <TableCell className="text-muted-foreground text-base">
                             {formatDateTime(student.created_at)}
                           </TableCell>
                           <TableCell className="text-right">
@@ -228,6 +231,7 @@ export function StudentListPage() {
                               size="sm"
                               variant="destructive"
                               onClick={() => handleDeleteClick(student)}
+                              className="h-9 px-4 text-sm font-semibold"
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
                               Delete

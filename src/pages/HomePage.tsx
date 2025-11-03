@@ -92,11 +92,11 @@ export function HomePage() {
       <Button
         variant="ghost"
         size="icon"
-        className="fixed top-4 left-4 z-50"
+        className="fixed top-6 left-6 z-50 hover:bg-accent/80 transition-colors"
         onClick={() => setShowAdminDialog(true)}
         aria-label="Admin Access"
       >
-        <UserCog className="h-5 w-5" />
+        <UserCog className="h-6 w-6" />
       </Button>
 
       {/* Admin Access Dialog */}
@@ -105,15 +105,17 @@ export function HomePage() {
         onOpenChange={setShowAdminDialog}
       />
 
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
-          <CardHeader className="text-center">
-            <CardTitle className="text-4xl">RFID Locker System</CardTitle>
-            <CardDescription className="text-xl mt-4">
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <Card className="w-full max-w-3xl shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+          <CardHeader className="text-center pb-8 pt-12 px-8">
+            <CardTitle className="text-6xl font-extrabold tracking-tight bg-gradient-to-br from-primary via-primary to-blue-600 bg-clip-text text-transparent mb-4">
+              RFID Locker System
+            </CardTitle>
+            <CardDescription className="text-2xl mt-6 font-medium text-foreground/70">
               Please scan your student ID card
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-8 px-8 pb-12">
             {showRetrieveSuccess && (
               <ScanFeedback
                 type="success"
@@ -131,8 +133,8 @@ export function HomePage() {
             )}
 
             {isDevelopment && !isProcessing && !showRetrieveSuccess && (
-              <div className="border-2 border-dashed border-muted p-6 rounded-lg">
-                <p className="text-sm text-muted-foreground mb-4 text-center">
+              <div className="border-2 border-dashed border-muted rounded-xl p-8 bg-muted/30">
+                <p className="text-base text-muted-foreground mb-6 text-center font-medium">
                   Development Mode - Manual Input
                 </p>
                 <RFIDInput
@@ -145,8 +147,9 @@ export function HomePage() {
             )}
 
             {!isDevelopment && !isProcessing && !showRetrieveSuccess && (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">
+              <div className="text-center py-16">
+                <div className="text-8xl mb-6 animate-pulse">🏷️</div>
+                <p className="text-xl text-muted-foreground font-medium">
                   Waiting for RFID scan...
                 </p>
               </div>

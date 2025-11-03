@@ -83,10 +83,10 @@ export function DepositFlowPage() {
   if (!currentStudent) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl">
-            <CardContent className="pt-6">
-              <p className="text-center text-muted-foreground">
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <Card className="w-full max-w-3xl shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+            <CardContent className="pt-12 pb-12">
+              <p className="text-center text-xl text-muted-foreground font-medium">
                 Redirecting...
               </p>
             </CardContent>
@@ -100,16 +100,16 @@ export function DepositFlowPage() {
   if (success) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl">
-            <CardContent className="pt-6">
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <Card className="w-full max-w-3xl shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+            <CardContent className="pt-12 pb-12">
               <ScanFeedback
                 type="success"
                 title="Bag Deposited!"
                 message={successMessage}
-                className="mb-6"
+                className="mb-8"
               />
-              <p className="text-center text-muted-foreground">
+              <p className="text-center text-xl text-muted-foreground font-medium">
                 Redirecting to home...
               </p>
             </CardContent>
@@ -121,29 +121,29 @@ export function DepositFlowPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
-          <CardHeader className="text-center">
-            <CardTitle className="text-4xl">Please Scan Locker</CardTitle>
-            <CardDescription className="text-xl mt-2">
-              Student: <span className="font-semibold">{currentStudent.full_name}</span>
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <Card className="w-full max-w-3xl shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+          <CardHeader className="text-center pb-8 pt-12 px-8">
+            <CardTitle className="text-5xl font-bold tracking-tight mb-4">Please Scan Locker</CardTitle>
+            <CardDescription className="text-2xl mt-4 font-semibold text-foreground/80">
+              Student: <span className="text-primary">{currentStudent.full_name}</span>
             </CardDescription>
-            <CardDescription className="text-lg">
-              ID: <span className="font-mono">{currentStudent.id_number}</span>
+            <CardDescription className="text-xl mt-2 font-medium">
+              ID: <span className="font-mono text-foreground/70">{currentStudent.id_number}</span>
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-8 pb-12">
             {error && (
               <ScanFeedback
                 type="error"
                 title="Scan Failed"
                 message={error}
-                className="mb-4"
+                className="mb-6"
               />
             )}
 
             {isDevelopment ? (
-              <div className="space-y-4">
+              <div className="space-y-6">
                 <RFIDInput
                   label="Scan Locker RFID"
                   onSubmit={manualScan}
@@ -152,7 +152,7 @@ export function DepositFlowPage() {
                 />
                 <Button
                   variant="outline"
-                  className="w-full"
+                  className="w-full h-12 text-lg font-semibold"
                   onClick={() => {
                     reset();
                     navigate('/');
@@ -163,16 +163,16 @@ export function DepositFlowPage() {
                 </Button>
               </div>
             ) : (
-              <div className="text-center py-8">
-                <div className="animate-pulse space-y-4">
-                  <div className="text-6xl">🏷️</div>
-                  <p className="text-xl text-muted-foreground">
+              <div className="text-center py-12">
+                <div className="animate-pulse space-y-6">
+                  <div className="text-8xl">🏷️</div>
+                  <p className="text-2xl text-muted-foreground font-medium">
                     Waiting for locker scan...
                   </p>
                 </div>
                 <Button
                   variant="outline"
-                  className="mt-8"
+                  className="mt-10 h-12 px-8 text-lg font-semibold"
                   onClick={() => {
                     reset();
                     navigate('/');
@@ -184,7 +184,7 @@ export function DepositFlowPage() {
             )}
 
             {isProcessing && (
-              <div className="mt-4 text-center">
+              <div className="mt-6 text-center">
                 <ScanFeedback
                   type="loading"
                   title="Processing..."

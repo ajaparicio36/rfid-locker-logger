@@ -226,23 +226,25 @@ export function LockerListPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen p-8">
+      <div className="min-h-screen p-8 bg-gradient-to-br from-background via-background to-muted/20">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-10 gap-6">
             <div>
-              <h1 className="text-4xl font-bold">Locker Management</h1>
-              <p className="text-muted-foreground mt-2">
+              <h1 className="text-6xl font-extrabold tracking-tight bg-gradient-to-br from-primary via-primary to-blue-600 bg-clip-text text-transparent mb-3">
+                Locker Management
+              </h1>
+              <p className="text-xl text-muted-foreground mt-3 font-medium">
                 View and register lockers
               </p>
             </div>
-            <div className="flex gap-2">
-              <Button onClick={handleOpenCreateDialog} variant="default">
-                <Plus className="mr-2 h-4 w-4" />
+            <div className="flex gap-3">
+              <Button onClick={handleOpenCreateDialog} variant="default" className="h-11 px-5 text-base font-semibold">
+                <Plus className="mr-2 h-5 w-5" />
                 Add Locker
               </Button>
-              <Button onClick={() => navigate('/admin/dashboard')} variant="outline">
-                <Home className="mr-2 h-4 w-4" />
+              <Button onClick={() => navigate('/admin/dashboard')} variant="outline" className="h-11 px-5 text-base font-semibold">
+                <Home className="mr-2 h-5 w-5" />
                 Dashboard
               </Button>
             </div>
@@ -254,59 +256,59 @@ export function LockerListPage() {
               type="error"
               title="Error"
               message={error}
-              className="mb-8"
+              className="mb-10"
             />
           )}
 
           {/* Lockers Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Registered Lockers</CardTitle>
-              <CardDescription>
+          <Card className="shadow-lg border-0">
+            <CardHeader className="pb-6">
+              <CardTitle className="text-3xl font-bold">Registered Lockers</CardTitle>
+              <CardDescription className="text-base font-medium mt-2">
                 {lockers.length} {lockers.length === 1 ? 'locker' : 'lockers'} registered
               </CardDescription>
             </CardHeader>
             <CardContent>
               {isLoading ? (
-                <div className="flex justify-center items-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                  <span className="ml-2">Loading lockers...</span>
+                <div className="flex justify-center items-center py-16">
+                  <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+                  <span className="ml-3 text-lg font-medium">Loading lockers...</span>
                 </div>
               ) : lockers.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground">
-                  <p className="text-lg">No lockers registered</p>
-                  <p className="text-sm mt-2">Click "Add Locker" to register a new locker</p>
+                <div className="text-center py-16 text-muted-foreground">
+                  <p className="text-xl font-medium">No lockers registered</p>
+                  <p className="text-base mt-2">Click "Add Locker" to register a new locker</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead>ID</TableHead>
-                        <TableHead>Locker Number</TableHead>
-                        <TableHead>Registered At</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="text-base font-bold">ID</TableHead>
+                        <TableHead className="text-base font-bold">Locker Number</TableHead>
+                        <TableHead className="text-base font-bold">Registered At</TableHead>
+                        <TableHead className="text-base font-bold">Status</TableHead>
+                        <TableHead className="text-right text-base font-bold">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {lockers.map((locker) => (
-                        <TableRow key={locker.id}>
-                          <TableCell className="font-medium">
+                        <TableRow key={locker.id} className="hover:bg-muted/50">
+                          <TableCell className="font-mono text-base">
                             {locker.id}
                           </TableCell>
                           <TableCell>
                             {locker.locker_number ? (
-                              <Badge variant="default">{locker.locker_number}</Badge>
+                              <Badge variant="default" className="text-sm font-semibold px-3 py-1">{locker.locker_number}</Badge>
                             ) : (
-                              <Badge variant="outline">Not Assigned</Badge>
+                              <Badge variant="outline" className="text-sm font-semibold px-3 py-1">Not Assigned</Badge>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="text-base">
                             {formatDateTime(locker.created_at)}
                           </TableCell>
                           <TableCell>
-                            <Badge variant="secondary">Active</Badge>
+                            <Badge variant="secondary" className="text-sm font-semibold px-3 py-1">Active</Badge>
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
@@ -314,6 +316,7 @@ export function LockerListPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleOpenEditDialog(locker)}
+                                className="h-9 px-4 text-sm font-semibold"
                               >
                                 <Pencil className="mr-2 h-4 w-4" />
                                 {locker.locker_number ? 'Edit' : 'Assign Number'}
@@ -322,6 +325,7 @@ export function LockerListPage() {
                                 size="sm"
                                 variant="destructive"
                                 onClick={() => handleDeleteClick(locker)}
+                                className="h-9 px-3"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -340,15 +344,15 @@ export function LockerListPage() {
 
       {/* Create Locker Dialog */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Register New Locker</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-2xl font-bold">Register New Locker</DialogTitle>
+            <DialogDescription className="text-base font-medium">
               Scan the locker's RFID tag and assign a unique locker number
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
+          <div className="space-y-6 py-4">
             {createError && (
               <ScanFeedback
                 type="error"
@@ -358,10 +362,10 @@ export function LockerListPage() {
             )}
 
             {/* RFID Input */}
-            <div className="space-y-2">
+            <div className="space-y-3">
               {isDevelopment ? (
                 <div>
-                  <Label htmlFor="locker-rfid">Locker RFID</Label>
+                  <Label htmlFor="locker-rfid" className="text-base font-semibold">Locker RFID</Label>
                   <div className="flex gap-2 mt-2">
                     <Input
                       id="locker-rfid"
@@ -370,6 +374,7 @@ export function LockerListPage() {
                       onChange={(e) => setScannedRfid(e.target.value)}
                       placeholder="Enter locker RFID..."
                       disabled={isCreating}
+                      className="h-11 text-base"
                     />
                     {scannedRfid && (
                       <Button
@@ -377,13 +382,14 @@ export function LockerListPage() {
                         variant="outline"
                         onClick={() => setScannedRfid('')}
                         disabled={isCreating}
+                        className="h-11 w-11"
                       >
-                        <X className="h-4 w-4" />
+                        <X className="h-5 w-5" />
                       </Button>
                     )}
                   </div>
                   {scannedRfid && (
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-sm text-muted-foreground mt-2">
                       RFID captured ({scannedRfid.length} characters)
                     </p>
                   )}
@@ -420,8 +426,8 @@ export function LockerListPage() {
             </div>
 
             {/* Locker Number Input */}
-            <div className="space-y-2">
-              <Label htmlFor="locker-number">Locker Number</Label>
+            <div className="space-y-3">
+              <Label htmlFor="locker-number" className="text-base font-semibold">Locker Number</Label>
               <Input
                 id="locker-number"
                 type="text"
@@ -429,8 +435,9 @@ export function LockerListPage() {
                 onChange={(e) => setLockerNumber(e.target.value)}
                 placeholder="e.g., A-101, B-202, C-303"
                 disabled={isCreating}
+                className="h-11 text-base"
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Must be unique for each locker
               </p>
             </div>
@@ -441,12 +448,14 @@ export function LockerListPage() {
               variant="outline"
               onClick={handleCloseCreateDialog}
               disabled={isCreating}
+              className="h-11 px-6 text-base font-semibold"
             >
               Cancel
             </Button>
             <Button
               onClick={handleCreateLocker}
               disabled={!scannedRfid || !lockerNumber || isCreating}
+              className="h-11 px-6 text-base font-semibold"
             >
               {isCreating ? 'Creating...' : 'Create Locker'}
             </Button>
@@ -456,17 +465,17 @@ export function LockerListPage() {
 
       {/* Edit Locker Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="text-2xl font-bold">
               {editingLocker?.locker_number ? 'Edit Locker Number' : 'Assign Locker Number'}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-base font-medium">
               Update the locker number for Locker ID: {editingLocker?.id}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
+          <div className="space-y-6 py-4">
             {updateError && (
               <ScanFeedback
                 type="error"
@@ -476,8 +485,8 @@ export function LockerListPage() {
             )}
 
             {/* Locker Number Input */}
-            <div className="space-y-2">
-              <Label htmlFor="edit-locker-number">Locker Number</Label>
+            <div className="space-y-3">
+              <Label htmlFor="edit-locker-number" className="text-base font-semibold">Locker Number</Label>
               <Input
                 id="edit-locker-number"
                 type="text"
@@ -486,8 +495,9 @@ export function LockerListPage() {
                 placeholder="e.g., A-101, B-202, C-303"
                 disabled={isUpdating}
                 autoFocus
+                className="h-11 text-base"
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Must be unique for each locker
               </p>
             </div>
@@ -498,12 +508,14 @@ export function LockerListPage() {
               variant="outline"
               onClick={handleCancelEdit}
               disabled={isUpdating}
+              className="h-11 px-6 text-base font-semibold"
             >
               Cancel
             </Button>
             <Button
               onClick={handleUpdateLocker}
               disabled={!editLockerNumber.trim() || isUpdating}
+              className="h-11 px-6 text-base font-semibold"
             >
               {isUpdating ? 'Updating...' : 'Update Locker'}
             </Button>
@@ -518,8 +530,8 @@ export function LockerListPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Locker</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-2xl font-bold">Delete Locker</AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
               Are you sure you want to delete locker{' '}
               {lockerToDelete?.locker_number ? (
                 <strong>#{lockerToDelete.locker_number}</strong>
@@ -530,13 +542,13 @@ export function LockerListPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={handleDeleteCancel} disabled={isDeleting}>
+            <AlertDialogCancel onClick={handleDeleteCancel} disabled={isDeleting} className="h-11 px-6 text-base font-semibold">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-11 px-6 text-base font-semibold"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
             </AlertDialogAction>

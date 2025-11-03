@@ -75,37 +75,38 @@ export function AdminSetupPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl">Admin Setup</CardTitle>
-            <CardDescription>
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+          <CardHeader className="text-center pb-8 pt-10 px-8">
+            <CardTitle className="text-5xl font-bold tracking-tight mb-3">Admin Setup</CardTitle>
+            <CardDescription className="text-lg font-medium">
               Create your administrator account to get started
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-8 pb-10">
             {error && (
               <ScanFeedback
                 type="error"
                 title="Setup Failed"
                 message={error}
-                className="mb-4"
+                className="mb-6"
               />
             )}
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name</FormLabel>
+                      <FormLabel className="text-base font-semibold">Name</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           placeholder="Enter your full name"
                           disabled={isLoading}
+                          className="h-12 text-base"
                         />
                       </FormControl>
                       <FormMessage />
@@ -118,13 +119,14 @@ export function AdminSetupPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel className="text-base font-semibold">Email</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="email"
                           placeholder="admin@university.edu"
                           disabled={isLoading}
+                          className="h-12 text-base"
                         />
                       </FormControl>
                       <FormMessage />
@@ -137,13 +139,14 @@ export function AdminSetupPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel className="text-base font-semibold">Password</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
                           placeholder="Minimum 8 characters"
                           disabled={isLoading}
+                          className="h-12 text-base"
                         />
                       </FormControl>
                       <FormMessage />
@@ -153,7 +156,7 @@ export function AdminSetupPage() {
 
                 <Button
                   type="submit"
-                  className="w-full"
+                  className="w-full h-12 text-lg font-semibold"
                   disabled={isLoading}
                   size="lg"
                 >

@@ -66,16 +66,16 @@ export function StudentRegistrationPage() {
   if (!currentStudentRfid) {
     return (
       <Layout>
-        <div className="min-h-screen flex items-center justify-center p-4">
-          <Card className="w-full max-w-md">
-            <CardContent className="pt-6">
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+            <CardContent className="pt-10 pb-10">
               <ScanFeedback
                 type="error"
                 title="Session Expired"
                 message="Please scan your student ID card again."
               />
               <Button
-                className="w-full mt-4"
+                className="w-full mt-6 h-12 text-lg font-semibold"
                 onClick={() => navigate('/')}
               >
                 Return to Home
@@ -118,37 +118,38 @@ export function StudentRegistrationPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl">Register New Student</CardTitle>
-            <CardDescription className="text-lg">
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+          <CardHeader className="text-center pb-8 pt-10 px-8">
+            <CardTitle className="text-5xl font-bold tracking-tight mb-3">Register New Student</CardTitle>
+            <CardDescription className="text-lg font-medium">
               Please complete your registration
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-8 pb-10">
             {error && (
               <ScanFeedback
                 type="error"
                 title="Registration Failed"
                 message={error}
-                className="mb-4"
+                className="mb-6"
               />
             )}
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
                   name="full_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
+                      <FormLabel className="text-base font-semibold">Full Name</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           placeholder="John Doe"
                           disabled={isLoading}
+                          className="h-12 text-base"
                         />
                       </FormControl>
                       <FormMessage />
@@ -161,15 +162,16 @@ export function StudentRegistrationPage() {
                   name="id_number"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Student ID Number</FormLabel>
+                      <FormLabel className="text-base font-semibold">Student ID Number</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           placeholder="12-3456-78"
                           disabled={isLoading}
+                          className="h-12 text-base"
                         />
                       </FormControl>
-                      <FormDescription>
+                      <FormDescription className="text-sm">
                         Format: NN-NNNN-NN
                       </FormDescription>
                       <FormMessage />
@@ -177,11 +179,11 @@ export function StudentRegistrationPage() {
                   )}
                 />
 
-                <div className="flex gap-2">
+                <div className="flex gap-3 pt-2">
                   <Button
                     type="button"
                     variant="outline"
-                    className="flex-1"
+                    className="flex-1 h-12 text-base font-semibold"
                     onClick={() => navigate('/')}
                     disabled={isLoading}
                   >
@@ -189,7 +191,7 @@ export function StudentRegistrationPage() {
                   </Button>
                   <Button
                     type="submit"
-                    className="flex-1"
+                    className="flex-1 h-12 text-lg font-semibold"
                     disabled={isLoading}
                     size="lg"
                   >
