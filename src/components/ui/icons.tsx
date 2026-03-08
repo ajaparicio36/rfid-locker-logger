@@ -94,3 +94,6 @@ export const Users = createIcon("group", "Users");
 export const X = createIcon("close", "X");
 export const XIcon = createIcon("close", "XIcon");
 export const XCircle = createIcon("cancel", "XCircle");
+
+// Additional Bauhaus icons (not from Lucide mapping)
+export const Sell = createIcon("sell", "Sell");

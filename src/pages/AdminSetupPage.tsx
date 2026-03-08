@@ -2,21 +2,21 @@
  * AdminSetupPage - First-time admin account creation
  */
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Layout } from '@/components/Layout';
-import { ScanFeedback } from '@/components/ScanFeedback';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Layout } from "@/components/Layout";
+import { ScanFeedback } from "@/components/ScanFeedback";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -24,15 +24,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { useAuth } from '@/hooks/useAuth';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
 
 // Validation schema
 const setupSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 type SetupFormData = z.infer<typeof setupSchema>;
@@ -46,9 +46,9 @@ export function AdminSetupPage() {
   const form = useForm<SetupFormData>({
     resolver: zodResolver(setupSchema),
     defaultValues: {
-      name: '',
-      email: '',
-      password: '',
+      name: "",
+      email: "",
+      password: "",
     },
   });
 
@@ -61,13 +61,13 @@ export function AdminSetupPage() {
 
       if (result.success) {
         // Auto-login successful, redirect to admin dashboard
-        navigate('/admin/dashboard');
+        navigate("/admin/dashboard");
       } else {
-        setError(result.error || 'Failed to create admin account');
+        setError(result.error || "Failed to create admin account");
       }
     } catch (err) {
-      setError('An unexpected error occurred');
-      console.error('Setup error:', err);
+      setError("An unexpected error occurred");
+      console.error("Setup error:", err);
     } finally {
       setIsLoading(false);
     }
@@ -76,9 +76,12 @@ export function AdminSetupPage() {
   return (
     <Layout>
       <div className="min-h-screen flex items-center justify-center p-6">
-        <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+        <Card className="w-full max-w-lg bg-white border-2 border-navy">
           <CardHeader className="text-center pb-8 pt-10 px-8">
-            <CardTitle className="text-5xl font-bold tracking-tight mb-3">Admin Setup</CardTitle>
+            <CardTitle className="text-5xl font-black uppercase tracking-tighter text-navy mb-3">
+              Admin Setup
+            </CardTitle>
+            <div className="mx-auto w-16 h-2 bg-navy mb-3" />
             <CardDescription className="text-lg font-medium">
               Create your administrator account to get started
             </CardDescription>
@@ -94,13 +97,18 @@ export function AdminSetupPage() {
             )}
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base font-semibold">Name</FormLabel>
+                      <FormLabel className="text-base font-semibold">
+                        Name
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -119,7 +127,9 @@ export function AdminSetupPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base font-semibold">Email</FormLabel>
+                      <FormLabel className="text-base font-semibold">
+                        Email
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -139,7 +149,9 @@ export function AdminSetupPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base font-semibold">Password</FormLabel>
+                      <FormLabel className="text-base font-semibold">
+                        Password
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -160,7 +172,7 @@ export function AdminSetupPage() {
                   disabled={isLoading}
                   size="lg"
                 >
-                  {isLoading ? 'Creating Account...' : 'Create Admin Account'}
+                  {isLoading ? "Creating Account..." : "Create Admin Account"}
                 </Button>
               </form>
             </Form>

@@ -2,21 +2,21 @@
  * StudentRegistrationPage - Register new student when unknown RFID scanned
  */
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Layout } from '@/components/Layout';
-import { ScanFeedback } from '@/components/ScanFeedback';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Layout } from "@/components/Layout";
+import { ScanFeedback } from "@/components/ScanFeedback";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -25,19 +25,18 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { studentApi } from '@/services/api';
-import { useScanStore } from '@/stores/scanStore';
-import { useIdleTimeout } from '@/hooks/useIdleTimeout';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { studentApi } from "@/services/api";
+import { useScanStore } from "@/stores/scanStore";
+import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 
 // Validation schema
 const registrationSchema = z.object({
-  full_name: z.string().min(1, 'Full name is required'),
-  id_number: z.string().regex(
-    /^\d{2}-\d{4}-\d{2}$/,
-    'Format: NN-NNNN-NN (e.g., 12-3456-78)'
-  ),
+  full_name: z.string().min(1, "Full name is required"),
+  id_number: z
+    .string()
+    .regex(/^\d{2}-\d{4}-\d{2}$/, "Format: NN-NNNN-NN (e.g., 12-3456-78)"),
 });
 
 type RegistrationFormData = z.infer<typeof registrationSchema>;
@@ -51,14 +50,14 @@ export function StudentRegistrationPage() {
   // Redirect to home after 60 seconds of inactivity
   useIdleTimeout(() => {
     reset();
-    navigate('/');
+    navigate("/");
   }, 60000);
 
   const form = useForm<RegistrationFormData>({
     resolver: zodResolver(registrationSchema),
     defaultValues: {
-      full_name: '',
-      id_number: '',
+      full_name: "",
+      id_number: "",
     },
   });
 
@@ -67,7 +66,7 @@ export function StudentRegistrationPage() {
     return (
       <Layout>
         <div className="min-h-screen flex items-center justify-center p-6">
-          <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+          <Card className="w-full max-w-lg bg-white border-2 border-navy">
             <CardContent className="pt-10 pb-10">
               <ScanFeedback
                 type="error"
@@ -76,7 +75,7 @@ export function StudentRegistrationPage() {
               />
               <Button
                 className="w-full mt-6 h-12 text-lg font-semibold"
-                onClick={() => navigate('/')}
+                onClick={() => navigate("/")}
               >
                 Return to Home
               </Button>
@@ -89,7 +88,7 @@ export function StudentRegistrationPage() {
 
   const onSubmit = async (data: RegistrationFormData) => {
     if (!currentStudentRfid) return;
-    
+
     setIsLoading(true);
     setError(null);
 
@@ -104,13 +103,13 @@ export function StudentRegistrationPage() {
         setStudent(result.data, currentStudentRfid);
 
         // Navigate to deposit flow
-        navigate('/deposit');
+        navigate("/deposit");
       } else {
-        setError(result.error?.message || 'Failed to register student');
+        setError(result.error?.message || "Failed to register student");
       }
     } catch (err) {
-      setError('An unexpected error occurred');
-      console.error('Registration error:', err);
+      setError("An unexpected error occurred");
+      console.error("Registration error:", err);
     } finally {
       setIsLoading(false);
     }
@@ -119,10 +118,13 @@ export function StudentRegistrationPage() {
   return (
     <Layout>
       <div className="min-h-screen flex items-center justify-center p-6">
-        <Card className="w-full max-w-lg shadow-2xl border-0 backdrop-blur-sm bg-card/95">
+        <Card className="w-full max-w-lg bg-white border-2 border-navy">
           <CardHeader className="text-center pb-8 pt-10 px-8">
-            <CardTitle className="text-5xl font-bold tracking-tight mb-3">Register New Student</CardTitle>
-            <CardDescription className="text-lg font-medium">
+            <CardTitle className="text-5xl font-black uppercase tracking-tighter text-navy mb-3">
+              Register New Student
+            </CardTitle>
+            <div className="mx-auto w-20 h-2 bg-navy mb-4" />
+            <CardDescription className="text-lg font-medium text-navy/70">
               Please complete your registration
             </CardDescription>
           </CardHeader>
@@ -137,13 +139,18 @@ export function StudentRegistrationPage() {
             )}
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 <FormField
                   control={form.control}
                   name="full_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base font-semibold">Full Name</FormLabel>
+                      <FormLabel className="text-base font-semibold">
+                        Full Name
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -162,7 +169,9 @@ export function StudentRegistrationPage() {
                   name="id_number"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-base font-semibold">Student ID Number</FormLabel>
+                      <FormLabel className="text-base font-semibold">
+                        Student ID Number
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -184,7 +193,7 @@ export function StudentRegistrationPage() {
                     type="button"
                     variant="outline"
                     className="flex-1 h-12 text-base font-semibold"
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate("/")}
                     disabled={isLoading}
                   >
                     Cancel
@@ -195,7 +204,7 @@ export function StudentRegistrationPage() {
                     disabled={isLoading}
                     size="lg"
                   >
-                    {isLoading ? 'Registering...' : 'Register Student'}
+                    {isLoading ? "Registering..." : "Register Student"}
                   </Button>
                 </div>
               </form>
