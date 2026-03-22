@@ -147,7 +147,7 @@ export function AdminDashboardPage() {
                 <span className="font-bold text-navy">{admin?.name}</span>
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex gap-3">
               <Button
                 onClick={() => navigate("/admin/students")}
                 variant="outline"

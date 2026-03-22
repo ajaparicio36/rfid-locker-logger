@@ -60,17 +60,23 @@ pub async fn scan_student_rfid(
                 }
             };
 
-            if let Some(_) = active_session {
+            if let Some(active_log) = active_session {
                 // Student has active session, they want to retrieve
+                // Look up locker number for the message
+                let locker_display = match LockerService::get_by_id(&mut conn, active_log.locker_id) {
+                    Ok(l) => l.locker_number.unwrap_or_else(|| format!("{}", l.id)),
+                    Err(_) => format!("{}", active_log.locker_id),
+                };
                 match LogService::retrieve_bag(&mut conn, student.id) {
                     Ok(log) => {
+                        let msg = format!("Locker {} is now vacant.", locker_display);
                         let result = ScanResult {
                             action: "retrieve".to_string(),
                             student: Some(student),
                             log: Some(log),
-                            message: "Bag Retrieved".to_string(),
+                            message: msg.clone(),
                         };
-                        Ok(ApiResponse::success_with_message(result, "Bag Retrieved".to_string()))
+                        Ok(ApiResponse::success_with_message(result, msg))
                     }
                     Err(e) => {
                         eprintln!("Error retrieving bag: {:?}", e);
@@ -168,17 +174,19 @@ pub async fn scan_locker_rfid(
     };
 
     // Create locker log
+    let locker_display = locker.locker_number.clone().unwrap_or_else(|| format!("{}", locker.id));
     match LogService::deposit_bag(&mut conn, student.id, locker.id) {
         Ok(log) => {
+            let msg = format!("Locker {} is now occupied.", locker_display);
             let result = ScanResult {
                 action: "deposit".to_string(),
                 student: Some(student),
                 log: Some(log),
-                message: "Bag Deposited".to_string(),
+                message: msg.clone(),
             };
             Ok(ApiResponse::success_with_message(
                 result,
-                "Bag Deposited".to_string(),
+                msg,
             ))
         }
         Err(e) => {

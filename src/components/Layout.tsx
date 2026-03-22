@@ -12,6 +12,8 @@ interface LayoutProps {
   children: ReactNode;
   title?: string;
   className?: string;
+  /** Hide the navigation bar (kiosk / scan-flow screens) */
+  hideNav?: boolean;
 }
 
 const navLinks = [
@@ -20,9 +22,22 @@ const navLinks = [
   { to: "/register", label: "Register" },
 ];
 
-export function Layout({ children, title, className = "" }: LayoutProps) {
+export function Layout({
+  children,
+  title,
+  className = "",
+  hideNav = false,
+}: LayoutProps) {
   const location = useLocation();
 
+  /* ── Kiosk / full-screen mode (no nav) ── */
+  if (hideNav) {
+    return (
+      <div className={`min-h-screen bg-cream ${className}`}>{children}</div>
+    );
+  }
+
+  /* ── Standard layout with nav bar ── */
   return (
     <div className={`min-h-screen bg-cream ${className}`}>
       {/* Bauhaus Navigation Bar */}
@@ -32,7 +47,7 @@ export function Layout({ children, title, className = "" }: LayoutProps) {
           <Link to="/" className="flex items-center gap-3 no-underline">
             <div className="w-8 h-8 bg-navy" />
             <span className="text-navy font-black text-lg uppercase italic tracking-widest">
-              RFID Locker
+              Locker Management System
             </span>
           </Link>
 

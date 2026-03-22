@@ -77,7 +77,7 @@ export function HomePage() {
             case "retrieve":
               setStage("success");
               setShowRetrieveSuccess(true);
-              setRetrieveMessage(message || "Bag retrieved successfully!");
+              setRetrieveMessage(message || "Locker is now vacant.");
               setTimeout(() => {
                 handleReset();
               }, 3000);
@@ -111,12 +111,12 @@ export function HomePage() {
   });
 
   return (
-    <Layout className="flex items-center justify-center">
-      {/* Admin Access Button - Top Left */}
+    <Layout hideNav>
+      {/* Admin Access Button - Top Right */}
       <Button
         variant="ghost"
         size="icon"
-        className="fixed top-6 left-6 z-50 hover:bg-bauhaus-yellow/20 transition-colors border-2 border-navy"
+        className="fixed top-6 right-6 z-50 hover:bg-bauhaus-yellow/20 transition-colors border-2 border-navy"
         onClick={() => setShowAdminDialog(true)}
         aria-label="Admin Access"
       >
@@ -133,9 +133,12 @@ export function HomePage() {
         <Card className="w-full max-w-3xl bg-white border-2 border-navy">
           <CardHeader className="text-center pb-8 pt-12 px-8">
             <CardTitle className="text-6xl font-black uppercase tracking-tighter text-navy mb-4">
-              RFID Locker System
+              Locker Management System
             </CardTitle>
             <div className="mx-auto w-20 h-2 bg-navy mb-4" />
+            <p className="text-lg mt-2 font-medium text-navy/50">
+              Henry Luce III Library
+            </p>
             <CardDescription className="text-2xl mt-6 font-medium text-navy/70">
               Please scan your student ID card
             </CardDescription>

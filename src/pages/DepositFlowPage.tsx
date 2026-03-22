@@ -20,6 +20,8 @@ import { scanApi } from "@/services/api";
 import { useRFIDScanner } from "@/hooks/useRFIDScanner";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 import { useScanStore } from "@/stores/scanStore";
+import { AdminAccessDialog } from "@/components/AdminAccessDialog";
+import { UserCog } from "@/components/ui/icons";
 
 export function DepositFlowPage() {
   const navigate = useNavigate();
@@ -29,6 +31,7 @@ export function DepositFlowPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const [showAdminDialog, setShowAdminDialog] = useState(false);
 
   // If no student data, redirect to home immediately
   useEffect(() => {
@@ -56,7 +59,7 @@ export function DepositFlowPage() {
         if (result.success && result.data) {
           setSuccess(true);
           setSuccessMessage(
-            result.data.message || "Bag deposited successfully",
+            result.data.message || "Locker is now occupied.",
           );
 
           // Auto-redirect to home after 3 seconds
@@ -85,7 +88,7 @@ export function DepositFlowPage() {
   // Early return for safety (should not reach here due to useEffect redirect)
   if (!currentStudent) {
     return (
-      <Layout>
+      <Layout hideNav>
         <div className="min-h-screen flex items-center justify-center p-6">
           <Card className="w-full max-w-3xl bg-white border-2 border-navy">
             <CardContent className="pt-12 pb-12">
@@ -102,13 +105,13 @@ export function DepositFlowPage() {
   // Success state
   if (success) {
     return (
-      <Layout>
+      <Layout hideNav>
         <div className="min-h-screen flex items-center justify-center p-6">
           <Card className="w-full max-w-3xl bg-white border-2 border-navy">
             <CardContent className="pt-12 pb-12">
               <ScanFeedback
                 type="success"
-                title="Bag Deposited!"
+                title="Locker Occupied!"
                 message={successMessage}
                 className="mb-8"
               />
@@ -123,7 +126,22 @@ export function DepositFlowPage() {
   }
 
   return (
-    <Layout>
+    <Layout hideNav>
+      {/* Admin Access Button - Top Right */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="fixed top-6 right-6 z-50 hover:bg-bauhaus-yellow/20 transition-colors border-2 border-navy"
+        onClick={() => setShowAdminDialog(true)}
+        aria-label="Admin Access"
+      >
+        <UserCog className="h-6 w-6" />
+      </Button>
+      <AdminAccessDialog
+        open={showAdminDialog}
+        onOpenChange={setShowAdminDialog}
+      />
+
       <div className="min-h-screen flex items-center justify-center p-6">
         <Card className="w-full max-w-3xl bg-white border-2 border-navy">
           <CardHeader className="text-center pb-8 pt-12 px-8">

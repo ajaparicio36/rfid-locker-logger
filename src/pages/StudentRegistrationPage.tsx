@@ -30,6 +30,8 @@ import { Input } from "@/components/ui/input";
 import { studentApi } from "@/services/api";
 import { useScanStore } from "@/stores/scanStore";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
+import { AdminAccessDialog } from "@/components/AdminAccessDialog";
+import { UserCog } from "@/components/ui/icons";
 
 // Validation schema
 const registrationSchema = z.object({
@@ -46,6 +48,7 @@ export function StudentRegistrationPage() {
   const { currentStudentRfid, setStudent, reset } = useScanStore();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [showAdminDialog, setShowAdminDialog] = useState(false);
 
   // Redirect to home after 60 seconds of inactivity
   useIdleTimeout(() => {
@@ -64,7 +67,7 @@ export function StudentRegistrationPage() {
   // If no RFID in store, redirect to home
   if (!currentStudentRfid) {
     return (
-      <Layout>
+      <Layout hideNav>
         <div className="min-h-screen flex items-center justify-center p-6">
           <Card className="w-full max-w-lg bg-white border-2 border-navy">
             <CardContent className="pt-10 pb-10">
@@ -116,7 +119,22 @@ export function StudentRegistrationPage() {
   };
 
   return (
-    <Layout>
+    <Layout hideNav>
+      {/* Admin Access Button - Top Right */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="fixed top-6 right-6 z-50 hover:bg-bauhaus-yellow/20 transition-colors border-2 border-navy"
+        onClick={() => setShowAdminDialog(true)}
+        aria-label="Admin Access"
+      >
+        <UserCog className="h-6 w-6" />
+      </Button>
+      <AdminAccessDialog
+        open={showAdminDialog}
+        onOpenChange={setShowAdminDialog}
+      />
+
       <div className="min-h-screen flex items-center justify-center p-6">
         <Card className="w-full max-w-lg bg-white border-2 border-navy">
           <CardHeader className="text-center pb-8 pt-10 px-8">

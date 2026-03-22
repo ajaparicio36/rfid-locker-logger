@@ -232,7 +232,7 @@ export function LockerListPage() {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-10 gap-6">
             <div>
               <h1 className="text-6xl font-black uppercase tracking-tighter text-navy mb-3">
-                Locker Management
+                Registered Lockers
               </h1>
               <div className="w-20 h-2 bg-navy mb-4" />
               <p className="text-xl text-navy/70 mt-3 font-medium">
@@ -273,7 +273,7 @@ export function LockerListPage() {
           <Card className="bg-white border-2 border-navy">
             <CardHeader className="pb-6">
               <CardTitle className="text-3xl font-black uppercase tracking-tighter">
-                Registered Lockers
+                Lockers
               </CardTitle>
               <CardDescription className="text-base font-medium mt-2">
                 {lockers.length} {lockers.length === 1 ? "locker" : "lockers"}{" "}

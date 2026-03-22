@@ -37,7 +37,11 @@ const setupSchema = z.object({
 
 type SetupFormData = z.infer<typeof setupSchema>;
 
-export function AdminSetupPage() {
+interface AdminSetupPageProps {
+  onSetupComplete?: () => void;
+}
+
+export function AdminSetupPage({ onSetupComplete }: AdminSetupPageProps) {
   const navigate = useNavigate();
   const { setupAdmin } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +64,8 @@ export function AdminSetupPage() {
       const result = await setupAdmin(data);
 
       if (result.success) {
+        // Signal that admin now exists so App re-renders routes
+        onSetupComplete?.();
         // Auto-login successful, redirect to admin dashboard
         navigate("/admin/dashboard");
       } else {
